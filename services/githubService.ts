@@ -190,7 +190,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         reviewCount = reviewSearchRes.ok ? (await reviewSearchRes.json()).total_count || 0 : 0;
     }
 
-    const velocityData: { date: string; commits: number }[] = [];
+    const velocityData: GitStoryData["velocityData"] = [];
     let totalCommits = 0;
     let currentStreak = 0;
     let maxStreak = 0;
@@ -205,6 +205,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         
         const dateObj = new Date(day.date);
         velocityData.push({
+            isoDate: day.date,
             date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
             commits: count
         });

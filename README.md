@@ -32,7 +32,7 @@
 
 | Feature | Description |
 |---------|-------------|
-| 🎥 **Cinematic Experience** | 11 beautifully animated slides with Instagram Stories-like navigation |
+| 🎥 **Cinematic Experience** | 13 beautifully animated slides with Instagram Stories-like navigation |
 | 📊 **Live GitHub & GitLab Data** | Real-time stats fetched from GitHub/GitLab API — commits, PRs, issues, reviews |
 | 🔐 **OAuth Authentication** | One-click login with GitHub or GitLab |
 | 🌓 **Dark/Light Theme** | Toggle between themes on main page and slides |
@@ -59,7 +59,7 @@
 ### 🌓 Theme Toggle
 - **Dark/Light Mode** — Toggle on main page and within slide presentation
 - **Play/Pause Controls** — On-screen buttons during story playback
-- **Theme-aware slides** — All 11 slides adapt to your preferred theme
+- **Theme-aware slides** — All 13 slides adapt to your preferred theme
 
 ### 🔗 Social Sharing
 - **Share Button** — On the final poster slide
@@ -104,21 +104,23 @@ Projects are now ranked using **12 factors** instead of just stars:
 
 ## 🎬 Slides
 
-Experience your year through **11 cinematic slides**:
+Experience your year through **13 cinematic slides**:
 
 | # | Slide | What It Shows |
 |---|-------|---------------|
 | 1 | **Title** | Your username & avatar with dramatic reveal |
 | 2 | **Velocity** | Animated area chart of daily commits |
 | 3 | **Grid** | Full-year contribution heatmap |
-| 4 | **Composition** | Breakdown: Commits vs PRs vs Issues vs Reviews |
-| 5 | **Routine** | Your busiest day of the week |
-| 6 | **Productivity** | Peak coding hours & time-of-day persona |
-| 7 | **Community** | Followers, stars, and repo count |
-| 8 | **Languages** | Top 3 programming languages |
-| 9 | **Top 5 Repos** | Your best repositories ranked by score |
-| 10 | **Top Repo** | Spotlight on your #1 repository |
-| 11 | **Poster** | 🎬 Downloadable movie poster + Share buttons |
+| 4 | **Busiest Month** | Monthly contributions and the peak month |
+| 5 | **Biggest Day** | The date with the most recorded contributions |
+| 6 | **Composition** | Breakdown: Commits vs PRs vs Issues vs Reviews |
+| 7 | **Routine** | Your busiest day of the week |
+| 8 | **Productivity** | Peak coding hours & time-of-day persona |
+| 9 | **Community** | Followers, stars, and repo count |
+| 10 | **Languages** | Top 3 programming languages |
+| 11 | **Top 5 Repos** | Your best repositories ranked by score |
+| 12 | **Top Repo** | Spotlight on your #1 repository |
+| 13 | **Poster** | 🎬 Downloadable movie poster + Share buttons |
 
 ---
 
@@ -267,7 +269,7 @@ gitstory-2025/
 │   │   └── SessionProvider.tsx  # NextAuth session wrapper
 │   ├── StoryContainer.tsx       # Slide navigation & controls
 │   ├── SlideLayout.tsx          # Theme-aware slide wrapper
-│   └── slides/                  # 11 slide components
+│   └── slides/                  # Story slide components
 ├── context/
 │   └── ThemeContext.tsx         # Dark/light theme context
 ├── lib/
