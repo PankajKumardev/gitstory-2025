@@ -149,8 +149,8 @@ The Zone gives you the first title you qualify for and explains which activity e
 
 ```bash
 # Clone the repository
-git clone https://github.com/PankajKumardev/gitstory-2025.git
-cd gitstory-2025
+git clone https://github.com/PankajKumardev/Gitstory.git
+cd Gitstory
 
 # Install dependencies
 npm install
@@ -259,7 +259,7 @@ GITLAB_CLIENT_SECRET=your-gitlab-client-secret
 ## 🏗️ Project Structure
 
 ```
-gitstory-2025/
+Gitstory/
 ├── app/
 │   ├── api/auth/[...nextauth]/  # NextAuth API route
 │   ├── layout.tsx               # Root layout with providers
@@ -321,8 +321,8 @@ Add these in your Vercel project settings:
 
 If you use, modify, or build upon this project, you **MUST**:
 
-1. ✅ **Credit the original author** — Include "Based on [GitStory](https://github.com/PankajKumardev/gitstory-2025) by [Pankaj Kumar](https://github.com/PankajKumardev)" in your README
-2. ✅ **Link to the original repo** — https://github.com/PankajKumardev/gitstory-2025
+1. ✅ **Credit the original author** — Include "Based on [GitStory](https://github.com/PankajKumardev/Gitstory) by [Pankaj Kumar](https://github.com/PankajKumardev)" in your README
+2. ✅ **Link to the original repo** — https://github.com/PankajKumardev/Gitstory
 3. ❌ **Do NOT claim original authorship** — This includes Product Hunt, social media, or any other platform
 4. ❌ **Do NOT remove copyright notices** — Keep the license file and copyright comments
 

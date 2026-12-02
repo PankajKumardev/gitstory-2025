@@ -12,6 +12,8 @@ import { Github, Play, Loader2, AlertCircle, Key, ChevronDown, ChevronUp, Lock, 
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTheme } from '@/context/ThemeContext'
 
+const githubRepository = 'PankajKumardev/Gitstory'
+
 const GitLabIcon = ({ size = 14 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="#fc6d26">
     <path d="M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 01-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 014.82 2a.43.43 0 01.58 0 .42.42 0 01.11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0118.6 2a.43.43 0 01.58 0 .42.42 0 01.11.18l2.44 7.51L23 13.45a.84.84 0 01-.35.94z"/>
@@ -31,7 +33,7 @@ export default function Home() {
   const [starCount, setStarCount] = useState<number | null>(null)
   
   useEffect(() => {
-    fetch('/api/github?endpoint=' + encodeURIComponent('/repos/pankajkumardev/gitstory-2025'))
+    fetch('/api/github?endpoint=' + encodeURIComponent(`/repos/${githubRepository}`))
       .then(res => res.json())
       .then(data => setStarCount(data.stargazers_count || 0))
       .catch(() => setStarCount(null))
@@ -168,7 +170,7 @@ export default function Home() {
         <span className="premiere-mark">GitStory</span>
         <nav className="premiere-tools" aria-label="GitStory links and settings">
         <a
-          aria-label="GitStory on GitHub" href="https://github.com/pankajkumardev/gitstory-2025"
+          aria-label="GitStory on GitHub" href={`https://github.com/${githubRepository}`}
           target="_blank"
           rel="noopener noreferrer"
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${isDark ? 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800' : 'bg-neutral-100 text-neutral-700 border-neutral-200 hover:bg-neutral-200'}`}
