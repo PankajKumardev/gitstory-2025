@@ -36,7 +36,7 @@
 | 📊 **Live GitHub & GitLab Data** | Real-time stats fetched from GitHub/GitLab API — commits, PRs, issues, reviews |
 | 🔐 **OAuth Authentication** | One-click login with GitHub or GitLab |
 | 🌓 **Dark/Light Theme** | Toggle between themes on main page and slides |
-| 🧬 **Smart Archetypes** | Developer titles based on your activity, including *Code Review Champion*, *Late-Night Coder*, and *Consistency Champion* |
+| 🧬 **Smart Archetypes** | Developer titles based on your activity, including *Review MVP*, *Night Owl*, and *Locked In* |
 | 📈 **Velocity Charts** | Animated contribution charts powered by Recharts |
 | 🗓️ **Contribution Grid** | Visual heatmap of your 2026 coding activity |
 | 🏆 **Top 5 Repositories** | Showcase your best projects with smart ranking |
@@ -130,18 +130,18 @@ The Zone gives you the first title you qualify for and explains which activity e
 
 | Title | Activity |
 |--------|----------|
-| Code Review Champion | Reviews exceed 10% of tracked contributions |
-| Pull Request Pro | Pull requests exceed 20% |
-| Issue Detective | Issues exceed 15% |
-| Consistency Champion | Contributions on at least 180 different dates |
-| Weekend Builder | Over 35% of dated contributions fall on the weekend |
-| Multi-Language Coder | Three languages each account for at least 20% of the top language mix |
-| Late-Night Coder | Peak sampled hour from 10 PM to before 5 AM |
-| Early-Bird Coder | Peak sampled hour from 5 AM to before noon |
-| Contribution Powerhouse | At least 1,200 contributions |
-| Dedicated Contributor | At least 400 contributions |
-| Community Favorite | At least 500 current followers or 1,000 stars |
-| Builder | Default title |
+| Review MVP | Reviews exceed 10% of tracked contributions |
+| PR Boss | Pull requests exceed 20% |
+| Eagle Eye | Issues exceed 15% |
+| Locked In | Contributions on at least 180 different dates |
+| Weekend Warrior | Over 35% of dated contributions fall on the weekend |
+| Triple Threat | Three languages each account for at least 20% of the top language mix |
+| Night Owl | Peak sampled hour from 10 PM to before 5 AM |
+| Early Bird | Peak sampled hour from 5 AM to before noon |
+| Alpha Builder | At least 1,200 contributions |
+| On a Roll | At least 400 contributions |
+| People’s Champ | At least 500 current followers or 1,000 stars |
+| Wildcard | Default title |
 
 ---
 

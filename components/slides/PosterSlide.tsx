@@ -56,7 +56,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const busiestWeek = Math.max(1, ...weeklyTotals);
 
   const shareUrl = 'https://gitstory.pankajk.tech/';
-  const shareTitle = `GitStory named me “${data.archetype}” for ${data.year}.`;
+  const shareTitle = `I earned “${data.archetype}” in my ${data.year} GitStory.`;
   const activeDays = data.velocityData.filter(day => day.commits > 0).length;
   const days = activeDays > 1 ? ` across ${activeDays} days` : '';
   const count = data.totalCommits.toLocaleString('en-US');

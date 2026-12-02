@@ -161,28 +161,28 @@ export function castDeveloper(data: CastingData) {
   const hour = productivity.peakHour;
 
   if (total > 0 && b.reviews / total > .1)
-    return { archetype: 'Code Review Champion', roleNote: 'More than one in ten of your tracked contributions was a code review.' };
+    return { archetype: 'Review MVP', roleNote: 'More than one in ten of your tracked contributions was a code review.' };
   if (total > 0 && b.prs / total > .2)
-    return { archetype: 'Pull Request Pro', roleNote: 'Pull requests made up over a fifth of your tracked contributions.' };
+    return { archetype: 'PR Boss', roleNote: 'Pull requests made up over a fifth of your tracked contributions.' };
   if (total > 0 && b.issues / total > .15)
-    return { archetype: 'Issue Detective', roleNote: 'Opening issues accounted for over 15% of your tracked contributions.' };
+    return { archetype: 'Eagle Eye', roleNote: 'Opening issues accounted for over 15% of your tracked contributions.' };
   if (activeDays >= 180)
-    return { archetype: 'Consistency Champion', roleNote: `You showed up on ${activeDays} different days this year.` };
+    return { archetype: 'Locked In', roleNote: `You showed up on ${activeDays} different days this year.` };
   if (weekend > weekdayStats.reduce((sum, n) => sum + n, 0) * .35)
-    return { archetype: 'Weekend Builder', roleNote: 'Over a third of your contributions landed on Saturdays and Sundays.' };
+    return { archetype: 'Weekend Warrior', roleNote: 'Over a third of your contributions landed on Saturdays and Sundays.' };
   if (data.topLanguages.filter(lang => lang.percentage >= 20).length >= 3)
-    return { archetype: 'Multi-Language Coder', roleNote: 'Three languages each made up at least 20% of your top language mix.' };
+    return { archetype: 'Triple Threat', roleNote: 'Three languages each made up at least 20% of your top language mix.' };
   if (timed && (hour >= 22 || hour < 5))
-    return { archetype: 'Late-Night Coder', roleNote: 'Your busiest sampled hour fell between 10 PM and 5 AM.' };
+    return { archetype: 'Night Owl', roleNote: 'Your busiest sampled hour fell between 10 PM and 5 AM.' };
   if (timed && hour >= 5 && hour < 12)
-    return { archetype: 'Early-Bird Coder', roleNote: 'Your busiest sampled hour fell between 5 AM and noon.' };
+    return { archetype: 'Early Bird', roleNote: 'Your busiest sampled hour fell between 5 AM and noon.' };
   if (totalCommits >= 1200)
-    return { archetype: 'Contribution Powerhouse', roleNote: `You made ${totalCommits.toLocaleString('en-US')} contributions this year.` };
+    return { archetype: 'Alpha Builder', roleNote: `You made ${totalCommits.toLocaleString('en-US')} contributions this year.` };
   if (totalCommits >= 400)
-    return { archetype: 'Dedicated Contributor', roleNote: `You made ${totalCommits.toLocaleString('en-US')} contributions this year.` };
+    return { archetype: 'On a Roll', roleNote: `You made ${totalCommits.toLocaleString('en-US')} contributions this year.` };
   if (community.followers >= 500 || community.totalStars >= 1000)
-    return { archetype: 'Community Favorite', roleNote: community.followers >= 500 ? 'At least 500 people follow your work.' : 'Your projects have earned at least 1,000 stars.' };
-  return { archetype: 'Builder', roleNote: totalCommits > 0 ? `You made ${totalCommits.toLocaleString('en-US')} ${totalCommits === 1 ? 'contribution' : 'contributions'} this year.` : 'Your year in code starts here.' };
+    return { archetype: 'People’s Champ', roleNote: community.followers >= 500 ? 'At least 500 people follow your work.' : 'Your projects have earned at least 1,000 stars.' };
+  return { archetype: 'Wildcard', roleNote: totalCommits > 0 ? `You made ${totalCommits.toLocaleString('en-US')} ${totalCommits === 1 ? 'contribution' : 'contributions'} this year.` : 'Your year in code starts here.' };
 }
 
 export function calculateProductivity(hourCounts: Record<number, number>): ProductivityData {
