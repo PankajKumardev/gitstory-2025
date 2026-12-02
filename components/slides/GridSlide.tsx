@@ -14,7 +14,7 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const displayData = data.velocityData.slice(-140);
 
   return (
-    <SlideLayout gradientStart="#10b981" gradientEnd="#064e3b">
+    <SlideLayout gradientStart="#718bac" gradientEnd="#253349">
       <div className="flex-1 flex flex-col items-center justify-center">
 
         <div className="mb-8 text-center">
@@ -24,7 +24,7 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
             />
              <TextReveal
                 text={`${data.totalCommits} contributions made.`}
-                className="text-xl font-mono text-emerald-400"
+                className="text-xl font-mono grid-caption"
                 highlight={`${data.totalCommits}`}
                 delay={0.5}
             />
@@ -42,7 +42,7 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                             let opacity = 0.3;
 
                             if (commitCount > 0) {
-                                bgClass = "bg-emerald-500";
+                                bgClass = "grid-active";
                                 opacity = Math.min(0.4 + (commitCount / 10), 1);
                             }
 
@@ -58,7 +58,7 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                                         damping: 20
                                     }}
                                     className={`grid-day rounded-sm ${bgClass}`}
-                                    style={{ opacity: commitCount > 0 ? opacity : 0.2, boxShadow: commitCount > 5 ? '0 0 8px #10b981' : 'none' }}
+                                    style={{ opacity: commitCount > 0 ? opacity : 0.2, boxShadow: commitCount > 5 ? '0 0 8px var(--grid-glow)' : 'none' }}
                                 />
                             );
                         })}

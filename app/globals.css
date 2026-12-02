@@ -453,7 +453,10 @@ body:has(.premiere) { overflow:auto; touch-action:auto; }
 }
 :root { --focus-ink:#8cb9ff; }
 :root.light { --focus-ink:#245a9b; --color-hero-blue:#245a9b; --color-hero-purple:#60369a; }
-.light .text-emerald-400 { color:#086547; }
+:root { --grid-ink:#94b0d9; --grid-glow:#809ec8; --grid-caption:#acc3e5; }
+:root.light { --grid-ink:#446893; --grid-glow:#7194ba; --grid-caption:#35587e; }
+.grid-active { background:var(--grid-ink); }
+.grid-caption { color:var(--grid-caption); }
 .light .premiere .home-error { background:#fff6ef; border-color:#ba8771; }
 .premiere .home-error .text-white { color:var(--text-primary); }
 .light .premiere :is(.text-red-400,.text-red-500) { color:#982f3b; }

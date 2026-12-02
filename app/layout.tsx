@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { STORY_YEAR } from '@/lib/storyYear'
 import { Analytics } from '@vercel/analytics/next'
 import { Instrument_Serif, Inter_Tight, Space_Mono } from 'next/font/google'
 import { SessionProvider } from '@/components/providers/SessionProvider'
@@ -29,46 +30,23 @@ const spaceMono = Space_Mono({
   variable: '--font-space-mono',
 })
 
+const siteUrl = 'https://gitstory.pankajk.tech'
+const title = `GitStory ${STORY_YEAR} | GitHub Wrapped & GitLab Year in Review`
+const description = `Turn your ${STORY_YEAR} GitHub or GitLab activity into a 13-slide story. Revisit your top projects, languages and longest streak, then save your personal film poster.`
+const preview = {
+  url: `${siteUrl}/card.png?v=${STORY_YEAR}-film-strip`,
+  width: 1200,
+  height: 630,
+  alt: `GitStory ${STORY_YEAR}. Your year in code, beside a curling blue-silver film strip.`,
+  type: 'image/png',
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://gitstory.pankajk.tech'),
-  title: 'GitStory 2026 - Your Year in Code | GitHub Wrapped',
-  description: 'Relive your coding journey with GitStory 2026. Transform your GitHub contributions into a stunning cinematic experience with beautiful animations and personalized insights. Your GitHub Wrapped for 2026!',
-  keywords: [
-    'GitStory',
-    'Git Story',
-    'GitHub Wrapped',
-    'GitHub Wrapped 2026',
-    'Git Wrapped',
-    'Git Wrapped 2026',
-    'GitHub Year in Review',
-    'GitHub Stats',
-    'GitHub Statistics',
-    'GitHub Contributions',
-    'GitHub Analytics',
-    'GitHub Profile Stats',
-    'GitHub Activity',
-    'GitHub Summary',
-    'Spotify Wrapped for GitHub',
-    'GitHub Recap',
-    'GitHub Rewind',
-    'Developer Wrapped',
-    'Coder Wrapped',
-    'Code Wrapped',
-    'Coding Year Review',
-    'GitHub Visualization',
-    'Code Visualization',
-    'Contribution Graph',
-    'Commit History',
-    'Programming Stats',
-    'Year in Code 2026',
-    'Developer Year Review',
-    'GitHub Profile Wrapped',
-    'GitHub Contribution Summary',
-    'Open Source Stats',
-    'Developer Statistics 2026',
-    'Coding Journey 2026',
-    'GitHub Cinematic Experience',
-  ],
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  applicationName: 'GitStory',
+  manifest: '/manifest.json',
   authors: [{ name: 'GitStory', url: 'https://gitstory.pankajk.tech' }],
   creator: 'GitStory',
   publisher: 'GitStory',
@@ -85,27 +63,18 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: 'https://gitstory.pankajk.tech',
-    title: 'GitStory 2026 - Your Year in Code | GitHub Wrapped',
-    description: 'Relive your coding journey with GitStory 2026. Transform your GitHub contributions into a stunning cinematic experience. Your GitHub Wrapped for 2026!',
+    url: siteUrl,
+    title,
+    description,
     siteName: 'GitStory',
     locale: 'en_US',
-    images: [
-      {
-        url: 'https://gitstory.pankajk.tech/card.png',
-        secureUrl: 'https://gitstory.pankajk.tech/card.png',
-        width: 1200,
-        height: 630,
-        alt: 'GitStory 2026 - GitHub Wrapped Preview',
-        type: 'image/png',
-      },
-    ],
+    images: [preview],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GitStory 2026 - Your Year in Code | GitHub Wrapped',
-    description: 'Relive your coding journey with GitStory 2026. Transform your GitHub contributions into a stunning cinematic experience. Your GitHub Wrapped for 2026!',
-    images: ['https://gitstory.pankajk.tech/card.png'],
+    title,
+    description,
+    images: [preview],
     creator: '@pankajkumar_dev',
     site: '@pankajkumar_dev',
   },
@@ -115,20 +84,14 @@ export const metadata: Metadata = {
     title: 'GitStory',
   },
   icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
-      { url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
-      { url: '/favicon.ico', sizes: '16x16', type: 'image/x-icon' },
-    ],
-    apple: [
-      { url: '/card.png', sizes: '180x180', type: 'image/png' },
-    ],
+    icon: [{ url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     shortcut: [
       { url: '/favicon.ico', type: 'image/x-icon' },
     ],
   },
   alternates: {
-    canonical: 'https://gitstory.pankajk.tech',
+    canonical: siteUrl,
   },
 }
 
@@ -143,9 +106,9 @@ export const viewport: Viewport = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: 'GitStory 2026',
-  description: 'Transform your GitHub contributions into a stunning cinematic experience. Your GitHub Wrapped for 2026!',
-  url: 'https://gitstory.pankajk.tech',
+  name: `GitStory ${STORY_YEAR}`,
+  description,
+  url: siteUrl,
   applicationCategory: 'DeveloperApplication',
   operatingSystem: 'Web',
   offers: {
@@ -158,17 +121,15 @@ const jsonLd = {
     name: 'Pankaj Kumar',
     url: 'https://twitter.com/pankajkumar_dev',
   },
-  screenshot: 'https://gitstory.pankajk.tech/card.png',
-  image: 'https://gitstory.pankajk.tech/card.png',
+  image: preview.url,
   featureList: [
-    'GitHub Year in Review',
+    'GitHub and GitLab year in review',
     'Contribution Statistics',
     'Language Analytics',
     'Repository Insights',
     'Cinematic Animations',
     'Downloadable Poster',
   ],
-  keywords: 'GitStory, GitHub Wrapped, GitHub Wrapped 2026, Git Wrapped, Developer Stats, Code Visualization',
 }
 
 export default function RootLayout({
@@ -177,9 +138,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`dark ${instrumentSerif.variable} ${interTight.variable} ${spaceMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${instrumentSerif.variable} ${interTight.variable} ${spaceMono.variable}`}>
       <head>
-        <link rel="manifest" href="/manifest.json" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -190,7 +150,7 @@ export default function RootLayout({
               (function() {
                 try {
                   var theme = localStorage.getItem('gitstory-theme');
-                  if (theme === 'light') {
+                  if (theme === 'light' || (!theme && window.matchMedia('(prefers-color-scheme: light)').matches)) {
                     document.documentElement.classList.remove('dark');
                     document.documentElement.classList.add('light');
                   }
