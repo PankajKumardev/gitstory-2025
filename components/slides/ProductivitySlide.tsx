@@ -67,7 +67,7 @@ export function ProductivitySlide({ data }: { data: GitStoryData }) {
             onBlur={() => setSelected(null)} />
           <div className="hour-axis" aria-hidden="true"><span>00h</span><span>12h</span><span>23h</span></div>
         </div>}
-        <div className="zone-persona"><p className="scene-label">Your role this year</p><h2>{data.archetype}</h2>{data.roleNote && <p className="role-note">{data.roleNote}</p>}</div>
+        <div className="zone-persona"><p className="scene-label">Your developer title</p><h2>{data.archetype}</h2>{data.roleNote && <p className="role-note">{data.roleNote}</p>}</div>
       </div>
     </section>
   </SlideLayout>;
