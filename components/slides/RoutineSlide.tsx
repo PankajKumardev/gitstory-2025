@@ -1,92 +1,33 @@
 'use client'
 
-import React from 'react';
-import { SlideLayout } from '../SlideLayout';
-import { GitStoryData } from '../../types';
-import { TextReveal } from '../TextReveal';
 import { motion } from 'framer-motion';
-import { useTheme } from '@/context/ThemeContext';
+import { GitStoryData } from '../../types';
+import { SlideLayout } from '../SlideLayout';
 
-export const RoutineSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-  const days = ["S", "M", "T", "W", "T", "F", "S"];
-  const fullDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  
-  const maxVal = Math.max(...data.weekdayStats);
-  const maxIndex = data.weekdayStats.indexOf(maxVal);
-  const maxHeight = 180;
+const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-  return (
-    <SlideLayout gradientStart="#374151" gradientEnd="#111827">
-      <div className="flex-1 flex flex-col items-center justify-center">
-        
-        <div className="mb-10 text-center">
-          <TextReveal 
-            text="Your favorite day?" 
-            className={`text-xl font-mono mb-4 uppercase tracking-widest ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`} 
-          />
-          <TextReveal 
-            text={`${fullDays[maxIndex]}s.`} 
-            className={`text-5xl md:text-6xl font-serif italic ${isDark ? 'text-white' : 'text-neutral-800'}`} 
-            delay={0.5}
-          />
-        </div>
-
-        <div className="flex items-end justify-center gap-3 md:gap-6 w-full max-w-xl px-4">
-          {data.weekdayStats.map((count, index) => {
-            const heightPercentage = maxVal > 0 ? count / maxVal : 0;
-            const barHeight = Math.max(heightPercentage * maxHeight, 30);
-            const isMax = index === maxIndex;
-
-            return (
-              <div key={index} className="flex flex-col items-center gap-3 flex-1">
-                <motion.div
-                  initial={{ height: 0 }}
-                  animate={{ height: barHeight }}
-                  transition={{ 
-                    delay: 0.8 + (index * 0.08), 
-                    duration: 0.6, 
-                    ease: [0.34, 1.56, 0.64, 1]
-                  }}
-                  className={`w-full max-w-12 md:max-w-16 rounded-xl ${
-                    isMax 
-                      ? (isDark ? "bg-white" : "bg-neutral-800") 
-                      : (isDark ? "bg-neutral-600" : "bg-neutral-400")
-                  }`}
-                  style={{
-                    boxShadow: isMax 
-                      ? (isDark ? '0 0 40px rgba(255,255,255,0.5)' : '0 0 30px rgba(0,0,0,0.2)') 
-                      : 'none'
-                  }}
-                />
-                <motion.span 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1 + (index * 0.08) }}
-                  className={`text-base md:text-lg font-medium ${
-                    isMax 
-                      ? (isDark ? "text-white" : "text-neutral-800") 
-                      : (isDark ? "text-neutral-500" : "text-neutral-500")
-                  }`}
-                >
-                  {days[index]}
-                </motion.span>
-              </div>
-            );
-          })}
-        </div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 2, duration: 0.6 }}
-          className={`mt-10 text-lg md:text-xl font-light italic ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}
-        >
-          You ship most on {fullDays[maxIndex]}s
-        </motion.p>
-
-      </div>
-    </SlideLayout>
-  );
-};
+export function RoutineSlide({ data }: { data: GitStoryData }) {
+  const peak = Math.max(...data.weekdayStats);
+  const leaders = weekdays.filter((_, i) => data.weekdayStats[i] === peak);
+  return <SlideLayout gradientStart="#374151" gradientEnd="#111827">
+    <section className="story-scene max-w-lg">
+      <p className="scene-label">Your busiest weekday</p>
+      <h1 className="scene-heading">{peak ? leaders[0] + 's.' : 'A quiet week.'}</h1>
+      <p className="theme-text-secondary mt-2">{peak ? `${peak.toLocaleString()} contributions across ${data.year}${leaders.length > 1 ? ` · ${leaders.length}-way tie` : ''}` : 'No activity recorded.'}</p>
+      <dl className="mt-6 space-y-2.5">
+        {weekdays.map((name,i) => {
+          const count = data.weekdayStats[i];
+          const leading = count > 0 && count === peak;
+          return <div className="grid grid-cols-[3ch_1fr_auto] items-center gap-3" key={name}>
+            <dt className={`font-mono text-xs ${leading ? '' : 'theme-text-secondary'}`}>{name.slice(0,3)}</dt>
+            <div aria-hidden="true" className="theme-bg-secondary rounded-sm h-2 sm:h-3 overflow-hidden">
+              <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: i * .045 }}
+                className={`h-full origin-left ${leading ? 'bg-current' : 'bg-neutral-500/60'}`} style={{ width: `${peak ? 100 * count / peak : 0}%` }} />
+            </div>
+            <dd className="font-mono text-sm text-right min-w-[4ch] tabular-nums">{count.toLocaleString()}</dd>
+          </div>;
+        })}
+      </dl>
+    </section>
+  </SlideLayout>;
+}

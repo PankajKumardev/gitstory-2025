@@ -20,6 +20,7 @@ export interface ProductivityData {
 }
 
 export interface ContributionBreakdown {
+  usesCalendarTotal?: boolean;
   commits: number;
   prs: number;
   issues: number;

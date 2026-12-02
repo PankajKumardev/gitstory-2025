@@ -41,9 +41,16 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const [error, setError] = useState<string | null>(null);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [edition, setEdition] = useState<'classic' | 'cut'>('cut');
+  const monthly = React.useMemo(() => {
+    const result = Array<number>(12).fill(0);
+    for (const day of data.velocityData) result[new Date(day.isoDate).getUTCMonth()] += day.commits;
+    return result;
+  }, [data.velocityData]);
+  const maxMonth = Math.max(1, ...monthly);
   const posterRef = useRef<HTMLDivElement>(null);
   
-  const shareText = `My GitHub Wrapped ${data.year}:\n\n${data.totalCommits} commits\n${data.topLanguages[0]?.name || 'Code'} mastery\n${data.community.totalStars} total stars\n\nCheck out your GitStory too!`;
+  const shareText = `My GitStory Wrapped ${data.year}:\n\n${data.totalCommits} contributions\n${data.topLanguages[0]?.name || 'Code'} mastery\n${data.community.totalStars} total stars\n\nCheck out your GitStory too!`;
   const shareUrl = 'https://gitstory.pankajk.tech/';
 
   const shareLinks = [
@@ -112,7 +119,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
       });
 
       const link = document.createElement('a');
-      link.download = `gitstory-${data.username}-${data.year}.png`;
+      link.download = `gitstory-${data.username}-${data.year}${edition === 'cut' ? '-cut' : ''}.png`;
       link.href = dataUrl;
       link.click();
     } catch (err) {
@@ -147,12 +154,36 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
     <SlideLayout gradientStart="#000000" gradientEnd="#171717">
       <div className="flex-1 flex flex-col items-center justify-center h-full">
         
+        {edition === 'cut' ? (
+          <div key="cut" ref={posterRef} className="cut-poster">
+            <div className="flex justify-between items-center border-b theme-border pb-2">
+              <span className="font-serif italic text-2xl">GitStory</span><span className="cut-caption">Year in code</span>
+            </div>
+            <div><p className="cut-year">{data.year}.</p>
+              <p className="font-semibold text-xl leading-tight truncate">@{data.username}</p>
+              <p className="font-serif italic text-hero-blue text-xl leading-tight">{data.archetype}</p>
+            </div>
+            <div>
+              <div className="cut-strip" aria-label="Monthly contribution totals">
+                {monthly.map((value,i) => <span key={i} title={String(value)} className={value === maxMonth ? 'bg-hero-blue' : 'bg-neutral-500'}
+                  style={{ height: `${value / maxMonth * 100}%` }} />)}
+              </div>
+              <div className="flex justify-between cut-caption mt-1"><span>Jan</span><span>Dec</span></div>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div><p className="cut-caption">Contributions</p><p className="cut-stat">{data.totalCommits.toLocaleString()}</p></div>
+              <div><p className="cut-caption">Longest streak</p><p className="cut-stat">{data.longestStreak}d</p></div>
+            </div>
+            <div className="border-t theme-border pt-2"><p className="cut-caption">Featured project</p>
+              <p className="truncate font-semibold">{data.topRepo.name}</p></div>
+          </div>
+        ) : (
         <motion.div 
           ref={posterRef}
           initial={{ y: 50, opacity: 0, scale: 0.9 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: "circOut" }}
-          className={`border-4 p-6 w-full max-w-sm aspect-[4/5] relative flex flex-col justify-between ${isDark ? 'bg-neutral-900 border-white shadow-[0_0_50px_rgba(255,255,255,0.1)]' : 'bg-neutral-100 border-black shadow-[0_0_50px_rgba(0,0,0,0.1)]'}`}
+          className={`border-4 p-4 sm:p-6 w-full max-w-[min(24rem,56dvh)] aspect-[4/5] relative flex flex-col justify-between ${isDark ? 'bg-neutral-900 border-white shadow-[0_0_50px_rgba(255,255,255,0.1)]' : 'bg-neutral-100 border-black shadow-[0_0_50px_rgba(0,0,0,0.1)]'}`}
         >
           <div className={`flex justify-between items-start border-b pb-4 ${isDark ? 'border-neutral-700' : 'border-neutral-300'}`}>
             <img 
@@ -167,7 +198,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
             </div>
           </div>
 
-          <div className="space-y-6 py-4">
+          <div className="space-y-3 py-2 sm:space-y-5 sm:py-3">
              <div>
                <div className={`text-xs uppercase font-mono tracking-widest mb-1 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>Starring</div>
                <div className={`text-2xl font-sans font-bold ${isDark ? 'text-white' : 'text-black'}`}>@{data.username}</div>
@@ -176,7 +207,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
              
              <div className="grid grid-cols-2 gap-4">
                <div>
-                  <div className={`text-xs uppercase font-mono tracking-widest mb-1 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>Commits</div>
+                  <div className={`text-xs uppercase font-mono tracking-widest mb-1 ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>Contributions</div>
                   <div className={`text-xl font-serif italic ${isDark ? 'text-white' : 'text-black'}`}>{data.totalCommits}</div>
                </div>
                <div>
@@ -196,12 +227,17 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
              <div className={`text-[10px] font-mono uppercase ${isDark ? 'text-neutral-600' : 'text-neutral-500'}`}>Directed by You</div>
           </div>
         </motion.div>
+        )}
+        <div className="poster-switch" role="group" aria-label="Poster edition">
+          <button disabled={isDownloading} aria-pressed={edition === 'classic'} onClick={() => setEdition('classic')}>Classic</button>
+          <button disabled={isDownloading} aria-pressed={edition === 'cut'} onClick={() => setEdition('cut')}>{data.year} cut</button>
+        </div>
 
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-          className="mt-8 flex items-center gap-3"
+          transition={{ delay: .4 }}
+          className="flex items-center gap-3"
         >
           <button
             className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all active:scale-95 ${

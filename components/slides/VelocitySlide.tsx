@@ -28,12 +28,14 @@ export const VelocitySlide = memo(function VelocitySlide({ data }: { data: GitSt
   const ticks = [0, 3, 6, 9].map(month => Date.UTC(data.year, month, 1));
   const muted = theme === 'dark' ? '#a3a3a3' : '#525252';
 
+  const ink = theme === 'dark' ? '#e5e5e5' : '#262626';
+
   return (
-    <SlideLayout gradientStart="#8B5CF6" gradientEnd="#EAB308">
+    <SlideLayout gradientStart="#475569" gradientEnd="#171717">
       <div className="flex-1 flex flex-col justify-center w-full max-w-3xl mx-auto min-h-0">
-        <TextReveal text="Your rhythm." className="text-5xl font-serif italic mb-2" />
+        <TextReveal text="Your rhythm." className="scene-heading mb-3" />
         <TextReveal text={`You contributed on ${activeDays.length} ${activeDays.length === 1 ? 'day' : 'days'}.`}
-          className="text-xl theme-text-secondary" highlight={String(activeDays.length)} delay={0.3} />
+          className="text-xl theme-text-secondary" delay={0.3} />
 
         <figure className="my-6 sm:my-8">
           <figcaption className="text-xs font-mono uppercase tracking-widest theme-text-secondary mb-3">Contributions per week</figcaption>
@@ -41,15 +43,15 @@ export const VelocitySlide = memo(function VelocitySlide({ data }: { data: GitSt
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={weeks} margin={{ top: 6, left: 0, right: 8, bottom: 0 }}>
                 <defs><linearGradient id="rhythm-fill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8B5CF6" stopOpacity={.35} />
-                  <stop offset="100%" stopColor="#8B5CF6" stopOpacity={.02} />
+                  <stop offset="0%" stopColor={ink} stopOpacity={.35} />
+                  <stop offset="100%" stopColor={ink} stopOpacity={.02} />
                 </linearGradient></defs>
                 <CartesianGrid vertical={false} stroke={muted} strokeOpacity={.18} strokeDasharray="3 5" />
                 <XAxis dataKey="date" type="number" domain={[start, end]} ticks={ticks} interval={0}
                   tickFormatter={date => monthLabel.format(date)} tick={{ fill: muted, fontSize: 12 }} tickLine={false} axisLine={false} tickMargin={7} />
                 <YAxis width={38} allowDecimals={false} tickCount={4} domain={[0, (max: number) => Math.max(1, max)]}
                   tick={{ fill: muted, fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Area type="linear" dataKey="contributions" stroke="#8B5CF6" strokeWidth={2}
+                <Area type="monotone" dataKey="contributions" stroke={ink} strokeWidth={2}
                   fill="url(#rhythm-fill)" animationDuration={850} />
               </AreaChart>
             </ResponsiveContainer>

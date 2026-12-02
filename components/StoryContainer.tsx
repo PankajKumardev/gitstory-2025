@@ -80,6 +80,7 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).closest('button, a')) return;
       switch (e.key) {
         case 'ArrowRight':
         case 'd':

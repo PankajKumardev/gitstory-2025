@@ -169,3 +169,25 @@ body {
     text-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
   }
 }
+
+.story-scene { width: 100%; margin: auto; }
+.scene-label { color: var(--text-secondary); font: .8rem/1.5 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; margin-bottom: .55rem; }
+.scene-heading { font: italic clamp(2.8rem, 7vw, 5rem)/1.04 var(--font-serif); letter-spacing: -.035em; }
+.impact-lead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: clamp(1.25rem,4vh,3rem) 0; }
+.impact-number { font: italic clamp(3rem,12vw,7.5rem)/1 var(--font-serif); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.impact-star { color: #eab308; border: 1px solid currentColor; border-radius: 50%; width: clamp(3rem,12vw,6.25rem); aspect-ratio: 1; display: grid; place-items: center; flex: none; background: radial-gradient(circle,#eab3081c,transparent 72%); }
+.impact-star svg { width: 46%; }
+.peak-calendar { width: min(56vw,13rem); margin: 1.5rem auto 1.8rem; border: 1px solid var(--border-color); border-top: 4px solid #3b82f6; border-radius: .35rem; background: var(--bg-secondary); box-shadow: 3px 4px 0 var(--bg-tertiary); }
+.project-credit { display: grid; grid-template-columns: 2ch minmax(0,1fr) auto; align-items: center; gap: .85rem; padding: clamp(.5rem,1.7vh,1rem) 0; border-top: 1px solid var(--border-color); }
+.project-credit:first-child { border-color: #a67e30; }
+.credit-gold { color: #edbd54; }
+.light .credit-gold { color: #916517; }
+.feature-repo { padding: clamp(1.1rem,4vw,2.4rem); border: 1px solid var(--border-color); border-top: 2px solid #3b82f6; border-radius: .5rem; background: linear-gradient(120deg, #3b82f60c, transparent 55%),var(--bg-secondary); }
+.poster-switch { display: flex; justify-content: center; gap: .3rem; margin: .6rem 0; }
+.poster-switch button { border-bottom: 2px solid transparent; padding: .3rem .6rem; color: var(--text-secondary); font-size: .83rem; }
+.poster-switch button[aria-pressed=true] { color: var(--text-primary); border-color: currentColor; }
+.cut-poster { width: min(100%, 22rem, 56dvh); aspect-ratio: 4/5; padding: clamp(.9rem,2.4vh,1.55rem); display: flex; flex-direction: column; justify-content: space-between; color: var(--text-primary); background: var(--bg-secondary); border: 3px solid currentColor; overflow: hidden; }
+.cut-poster .cut-year { font: italic clamp(3.3rem,11dvh,7rem)/.94 var(--font-serif); letter-spacing: -.055em; }
+.cut-poster .cut-caption { font: .7rem/1.3 var(--font-mono); color: var(--text-secondary); text-transform: uppercase; letter-spacing: .08em; }
+.cut-strip { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 2px; align-items: end; height: clamp(1.8rem,5dvh,3.2rem); border-bottom: 1px solid var(--border-color); }
+.cut-stat { font: italic clamp(1.5rem,4.3dvh,2.5rem)/1 var(--font-serif); }

@@ -1,59 +1,83 @@
 'use client'
 
-import { memo } from 'react';
-import { motion } from 'framer-motion';
-import { GitStoryData } from '../../types';
+import React from 'react';
 import { SlideLayout } from '../SlideLayout';
+import { GitStoryData } from '../../types';
 import { TextReveal } from '../TextReveal';
+import { motion } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
 
-const shortMonth = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' });
-const green = ['bg-emerald-800', 'bg-emerald-700', 'bg-emerald-500', 'bg-emerald-400'];
-
-export const GridSlide = memo(function GridSlide({ data }: { data: GitStoryData }) {
+export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const { theme } = useTheme();
-  const counts = new Map(data.velocityData.map(day => [day.isoDate, day.commits]));
-  const emptyColor = theme === 'dark' ? 'bg-neutral-800' : 'bg-neutral-200';
-  const today = new Date().toISOString().slice(0, 10);
+  const isDark = theme === 'dark';
+
+  const displayData = data.velocityData.slice(-140);
 
   return (
     <SlideLayout gradientStart="#10b981" gradientEnd="#064e3b">
-      <div className="flex-1 flex flex-col items-center justify-center min-h-0">
-        <div className="mb-4 sm:mb-7 text-center">
-          <TextReveal text="Every commit counts." className="text-4xl font-serif mb-2 justify-center" />
-          <p className="theme-text-secondary font-mono text-sm sm:text-base">
-            {data.totalCommits.toLocaleString()} contributions in {data.year}
-          </p>
+      <div className="flex-1 flex flex-col items-center justify-center">
+
+        <div className="mb-8 text-center">
+            <TextReveal
+                text="Every commit counts."
+                className={`text-4xl font-serif mb-2 ${isDark ? 'text-white' : 'text-black'}`}
+            />
+             <TextReveal
+                text={`${data.totalCommits} contributions made.`}
+                className="text-xl font-mono text-emerald-400"
+                highlight={`${data.totalCommits}`}
+                delay={0.5}
+            />
         </div>
-        <div className="theme-card theme-border w-full max-w-3xl rounded-2xl border p-4 sm:p-6">
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-y-3 gap-x-4 sm:gap-y-6">
-            {Array.from({ length: 12 }, (_, month) => {
-              const first = new Date(Date.UTC(data.year, month, 1));
-              const label = shortMonth.format(first);
-              const monthEnd = new Date(Date.UTC(data.year, month + 1, 0)).getUTCDate();
-              const prefix = first.toISOString().slice(0, 7);
-              let total = 0;
-              const squares = Array.from({ length: monthEnd }, (_, index) => {
-                const date = `${prefix}-${String(index + 1).padStart(2, '0')}`;
-                const count = counts.get(date) ?? 0;
-                total += count;
-                const level = Math.min(3, Math.floor(Math.log2(Math.max(count, 1))));
-                return <span key={date} title={`${date} · ${count} contributions`}
-                  className={`rounded-[2px] ${count ? green[level] : emptyColor}`}
-                  style={{ gridColumnStart: index === 0 ? first.getUTCDay() + 1 : undefined, opacity: !count && date > today ? .35 : 1 }} />;
-              });
-              return <motion.div key={prefix} role="img" aria-label={`${label}: ${total} contributions`}
-                initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: month * .035 }}>
-                <div className="theme-text-secondary text-xs font-mono mb-1">{label}</div>
-                <div className="grid grid-cols-7 gap-[2px] auto-rows-[clamp(4px,1.05dvh,10px)]">{squares}</div>
-              </motion.div>;
-            })}
-          </div>
-          <div className="mt-4 flex items-center justify-end gap-1.5 text-xs font-mono theme-text-secondary" aria-hidden="true">
-            Less {[emptyColor, ...green].map(color => <span key={color} className={`h-2.5 w-2.5 rounded-[2px] ${color}`} />)} More
-          </div>
+
+        <div className={`relative p-4 rounded-2xl border shadow-2xl backdrop-blur-sm overflow-hidden ${isDark ? 'bg-neutral-900/50 border-white/10' : 'bg-neutral-100/50 border-black/10'}`}>
+            <div className="flex gap-1">
+                {Array.from({ length: 20 }).map((_, weekIndex) => (
+                    <div key={weekIndex} className="flex flex-col gap-1">
+                        {Array.from({ length: 7 }).map((_, dayIndex) => {
+                            const dataIndex = weekIndex * 7 + dayIndex;
+                            const commitCount = displayData[dataIndex]?.commits || 0;
+
+                            let bgClass = isDark ? "bg-neutral-800" : "bg-neutral-300";
+                            let opacity = 0.3;
+
+                            if (commitCount > 0) {
+                                bgClass = "bg-emerald-500";
+                                opacity = Math.min(0.4 + (commitCount / 10), 1);
+                            }
+
+                            return (
+                                <motion.div
+                                    key={dayIndex}
+                                    initial={{ scale: 0 }}
+                                    animate={{ scale: 1 }}
+                                    transition={{
+                                        delay: 0.5 + (weekIndex * 0.05) + (dayIndex * 0.01),
+                                        type: "spring",
+                                        stiffness: 200,
+                                        damping: 20
+                                    }}
+                                    className={`w-3 h-3 md:w-4 md:h-4 rounded-sm ${bgClass}`}
+                                    style={{ opacity: commitCount > 0 ? opacity : 0.2, boxShadow: commitCount > 5 ? '0 0 8px #10b981' : 'none' }}
+                                />
+                            );
+                        })}
+                    </div>
+                ))}
+            </div>
+             <div className={`absolute inset-0 bg-gradient-to-t via-transparent to-transparent opacity-60 pointer-events-none ${isDark ? 'from-neutral-900' : 'from-neutral-100'}`}></div>
         </div>
+
+        <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2.5 }}
+            className={`mt-8 text-xs font-mono uppercase tracking-widest ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}
+        >
+            Visualizing recent activity
+        </motion.p>
+
       </div>
     </SlideLayout>
   );
-});
+};

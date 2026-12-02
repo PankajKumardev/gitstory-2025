@@ -1,55 +1,29 @@
 'use client'
 
-import React from 'react';
-import { SlideLayout } from '../SlideLayout';
-import { GitStoryData } from '../../types';
-import { TextReveal } from '../TextReveal';
 import { motion } from 'framer-motion';
-import { Star, GitCommit } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { BookMarked, ExternalLink, Star } from 'lucide-react';
+import { GitStoryData } from '../../types';
+import { SlideLayout } from '../SlideLayout';
 
-export const RepoSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-
-  return (
-    <SlideLayout gradientStart="#1e293b" gradientEnd="#0f172a">
-      <div className="flex-1 flex flex-col items-center justify-center perspective-1000">
-        
-        <div className="mb-10 text-center">
-          <TextReveal 
-            text="But one project defined your year." 
-            className={`text-3xl font-serif ${isDark ? 'text-neutral-200' : 'text-neutral-800'}`} 
-          />
-        </div>
-
-        <motion.div
-          initial={{ rotateY: 90, opacity: 0 }}
-          animate={{ rotateY: 10, opacity: 1 }}
-          transition={{ type: "spring", damping: 20, stiffness: 100, delay: 0.5 }}
-          className={`w-72 aspect-[3/4] border rounded-xl p-6 flex flex-col justify-between shadow-2xl relative overflow-hidden group ${isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-100 border-neutral-200'}`}
-          style={{ transformStyle: "preserve-3d" }}
-        >
-          <div className={`absolute inset-0 bg-gradient-to-tr to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none ${isDark ? 'from-white/10' : 'from-black/5'}`} />
-          
-          <div>
-            <div className="text-xs font-mono text-hero-blue mb-2">TOP REPOSITORY</div>
-            <h2 className={`text-3xl font-bold leading-none break-words mb-4 line-clamp-3 ${isDark ? 'text-white' : 'text-black'}`}>{data.topRepo.name}</h2>
-            <p className={`text-sm leading-relaxed font-sans line-clamp-4 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>{data.topRepo.description}</p>
+export function RepoSlide({ data }: { data: GitStoryData }) {
+  const repo = data.topRepo;
+  return <SlideLayout gradientStart="#1e293b" gradientEnd="#0f172a">
+    <section className="story-scene max-w-lg">
+      <p className="scene-label">Featured project · {data.year}</p>
+      <motion.article initial={{ opacity: 0, rotateY: 12, y: 12 }} animate={{ opacity: 1, rotateY: 0, y: 0 }}
+        className="feature-repo">
+        <div className="flex items-center gap-2 text-sm font-mono theme-text-secondary"><BookMarked size={17} />@{data.username}</div>
+        <h1 className="mt-4 mb-2 font-serif text-[clamp(2.2rem,6vw,4.1rem)] leading-none break-words">{repo.name}</h1>
+        {repo.url && <>
+          <p className="theme-text-secondary text-base leading-relaxed line-clamp-3">{repo.description}</p>
+          {repo.topics.length > 0 && <p className="text-xs font-mono theme-text-secondary mt-3 truncate">{repo.topics.slice(0,3).map(topic => '#' + topic).join('  ')}</p>}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t theme-border mt-5 pt-4 text-sm">
+            <span className="flex items-center gap-1"><Star size={15} className="credit-gold" />{repo.stars.toLocaleString()} stars</span>
+            <span>{repo.language}</span>
           </div>
-
-          <div className="space-y-3">
-             <div className="flex items-center gap-2 text-code-yellow">
-                <Star size={18} fill="currentColor" />
-                <span className="font-mono text-lg">{data.topRepo.stars.toLocaleString()} Stars</span>
-             </div>
-             <div className={`flex items-center gap-2 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>
-                <GitCommit size={18} />
-                <span className="font-mono text-sm">{data.topRepo.language}</span>
-             </div>
-          </div>
-        </motion.div>
-      </div>
-    </SlideLayout>
-  );
-};
+          <a href={repo.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 underline underline-offset-4 mt-4 text-sm font-semibold">View repository <ExternalLink size={14} /></a>
+        </>}
+      </motion.article>
+    </section>
+  </SlideLayout>;
+}

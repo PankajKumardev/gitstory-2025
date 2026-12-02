@@ -18,6 +18,7 @@ const CONTRIB_API = "https://github-contributions-api.jogruber.de/v4";
 const fetchContributionsWithGraphQL = async (username: string, headers: HeadersInit): Promise<{
     contributions: { date: string; count: number }[];
     total: Record<string, number>;
+    commitCount?: number;
     prCount: number;
     issueCount: number;
     reviewCount: number;
@@ -35,6 +36,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
                             }
                         }
                     }
+                    totalCommitContributions
                     totalPullRequestContributions
                     totalIssueContributions
                     totalPullRequestReviewContributions
@@ -83,6 +85,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
         return { 
             contributions,
             total: { [STORY_YEAR]: calendar.totalContributions },
+            commitCount: collection.totalCommitContributions,
             prCount: collection.totalPullRequestContributions || 0,
             issueCount: collection.totalIssueContributions || 0,
             reviewCount: collection.totalPullRequestReviewContributions || 0
@@ -130,6 +133,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
     type ContribData = {
         contributions: { date: string; count: number }[];
         total: Record<string, number>;
+        commitCount?: number;
         prCount?: number;
         issueCount?: number;
         reviewCount?: number;
@@ -237,7 +241,8 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
 
 
     const contributionBreakdown: ContributionBreakdown = {
-        commits: totalCommits,
+        commits: contribData.commitCount ?? totalCommits,
+        usesCalendarTotal: contribData.commitCount == null,
         prs: contribData.prCount != null && contribData.prCount >= 0 ? contribData.prCount : prCount,
         issues: contribData.issueCount != null && contribData.issueCount >= 0 ? contribData.issueCount : issueCount,
         reviews: reviewCount,

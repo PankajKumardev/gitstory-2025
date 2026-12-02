@@ -110,7 +110,7 @@ Experience your year through **13 cinematic slides**:
 |---|-------|---------------|
 | 1 | **Title** | Your username & avatar with dramatic reveal |
 | 2 | **Velocity** | Weekly contributions, active days, and longest streak |
-| 3 | **Grid** | Full-year contribution heatmap |
+| 3 | **Grid** | Recent contribution heatmap |
 | 4 | **Busiest Month** | Monthly contributions and the peak month |
 | 5 | **Biggest Day** | The date with the most recorded contributions |
 | 6 | **Composition** | Breakdown: Commits vs PRs vs Issues vs Reviews |
@@ -120,7 +120,7 @@ Experience your year through **13 cinematic slides**:
 | 10 | **Languages** | Top 3 programming languages |
 | 11 | **Top 5 Repos** | Your best repositories ranked by score |
 | 12 | **Top Repo** | Spotlight on your #1 repository |
-| 13 | **Poster** | 🎬 Downloadable movie poster + Share buttons |
+| 13 | **Poster** | Downloadable Classic and 2026 Cut posters with sharing |
 
 ---
 

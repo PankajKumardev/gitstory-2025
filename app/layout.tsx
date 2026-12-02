@@ -14,7 +14,7 @@ const instrumentSerif = Instrument_Serif({
 })
 
 const interTight = Inter_Tight({
-  weight: ['300', '400', '600', '700'],
+  weight: 'variable',
   style: ['normal', 'italic'],
   subsets: ['latin'],
   display: 'swap',
