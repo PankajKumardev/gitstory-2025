@@ -1,4 +1,5 @@
 import { STORY_YEAR, START_DATE } from "./lib/storyYear";
+import { castDeveloper } from "./services/scoringAlgorithms";
 import { GitStoryData } from "./types";
 
 export const SLIDE_DURATION_MS = 6000; // 6 seconds per slide
@@ -62,7 +63,7 @@ velocityData.forEach((day, index) => {
     }
 });
 
-export const MOCK_DATA: GitStoryData = {
+const demo = {
   username: "creative-dev",
   avatarUrl: "https://picsum.photos/200/200",
   year: STORY_YEAR,
@@ -131,7 +132,6 @@ export const MOCK_DATA: GitStoryData = {
     peakHour: 23,
     hourlyEvents: [16, 9, 5, 2, 0, 0, 1, 2, 3, 6, 8, 7, 4, 3, 6, 8, 5, 4, 7, 12, 16, 21, 26, 32],
   },
-  archetype: "The Grid Painter",
   contributionBreakdown: {
     commits: totalCommits,
     prs: 45,
@@ -145,3 +145,5 @@ export const MOCK_DATA: GitStoryData = {
     publicRepos: 42
   }
 };
+
+export const MOCK_DATA: GitStoryData = { ...demo, ...castDeveloper(demo) };

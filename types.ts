@@ -48,6 +48,7 @@ export interface GitStoryData {
   velocityData: { isoDate: string; date: string; commits: number }[]; // For chart
   weekdayStats: number[]; // Array of 7 numbers (Sun-Sat)
   productivity: ProductivityData;
+  roleNote?: string;
   archetype: string; // The calculated persona (e.g., "The Architect")
   contributionBreakdown: ContributionBreakdown;
   community: CommunityStats;

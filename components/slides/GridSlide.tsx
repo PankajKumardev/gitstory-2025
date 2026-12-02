@@ -57,7 +57,7 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                                         stiffness: 200,
                                         damping: 20
                                     }}
-                                    className={`w-3 h-3 md:w-4 md:h-4 rounded-sm ${bgClass}`}
+                                    className={`grid-day rounded-sm ${bgClass}`}
                                     style={{ opacity: commitCount > 0 ? opacity : 0.2, boxShadow: commitCount > 5 ? '0 0 8px #10b981' : 'none' }}
                                 />
                             );

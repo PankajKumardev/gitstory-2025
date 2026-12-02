@@ -1,3 +1,4 @@
+import type { GitStoryData, ProductivityData } from '../types';
 import { isInStoryYear } from "../lib/storyYear";
 export const SCORING_CONFIG = {
   language: {
@@ -149,36 +150,39 @@ export function calculateRepoScore(repo: any): number {
   return score;
 }
 
-import { ContributionBreakdown, CommunityStats, ProductivityData } from '../types';
+type CastingData = Pick<GitStoryData, 'contributionBreakdown' | 'community' | 'totalCommits' | 'productivity' | 'weekdayStats' | 'velocityData' | 'topLanguages'>;
 
-export function calculateArchetype(
-  breakdown: ContributionBreakdown,
-  community: CommunityStats,
-  totalCommits: number,
-  productivity: { peakHour: number },
-  weekdayStats: number[]
-): string {
-  const totalActivity = breakdown.commits + breakdown.prs + breakdown.issues + breakdown.reviews;
-  
-  const prPercentage = totalActivity > 0 ? (breakdown.prs / totalActivity) * 100 : 0;
-  const reviewPercentage = totalActivity > 0 ? (breakdown.reviews / totalActivity) * 100 : 0;
-  const issuePercentage = totalActivity > 0 ? (breakdown.issues / totalActivity) * 100 : 0;
-  
-  const weekendCommits = weekdayStats[0] + weekdayStats[6];
-  const totalWeekCommits = weekdayStats.reduce((a, b) => a + b, 0);
-  const weekendPercentage = totalWeekCommits > 0 ? (weekendCommits / totalWeekCommits) * 100 : 0;
-  
-  if (prPercentage > 20) return "The Pull Request Pro";
-  if (reviewPercentage > 10) return "The Reviewer";
-  if (productivity.peakHour >= 22 || productivity.peakHour <= 4) return "The Night Owl";
-  if (productivity.peakHour >= 5 && productivity.peakHour <= 11) return "The Early Bird";
-  if (weekendPercentage > 35) return "The Weekend Warrior";
-  if (totalCommits >= 1200) return "The Grid Painter";
-  if (totalCommits >= 400) return "The Consistent";
-  if (issuePercentage > 15) return "The Planner";
-  if (community.followers >= 500 || community.totalStars >= 1000) return "The Community Star";
-  
-  return "The Tinkerer";
+export function castDeveloper(data: CastingData) {
+  const { contributionBreakdown: b, community, totalCommits, productivity, weekdayStats } = data;
+  const total = b.usesCalendarTotal ? b.commits : b.commits + b.prs + b.issues + b.reviews;
+  const activeDays = data.velocityData.filter(day => day.commits > 0).length;
+  const weekend = weekdayStats[0] + weekdayStats[6];
+  const timed = productivity.hourlyEvents?.some(count => count > 0);
+  const hour = productivity.peakHour;
+
+  if (total > 0 && b.reviews / total > .1)
+    return { archetype: 'The Script Doctor', roleNote: 'More than one in ten of your tracked contributions was a review.' };
+  if (total > 0 && b.prs / total > .2)
+    return { archetype: 'The Bridge Builder', roleNote: 'Pull requests made up over a fifth of your tracked contributions.' };
+  if (total > 0 && b.issues / total > .15)
+    return { archetype: 'The Scout', roleNote: 'Opening issues accounted for over 15% of your tracked contributions.' };
+  if (activeDays >= 180)
+    return { archetype: 'The Series Regular', roleNote: `You showed up on ${activeDays} different days this year.` };
+  if (weekend > weekdayStats.reduce((sum, n) => sum + n, 0) * .35)
+    return { archetype: 'The Weekend Auteur', roleNote: 'Over a third of your contributions landed on Saturdays and Sundays.' };
+  if (data.topLanguages.filter(lang => lang.percentage >= 20).length >= 3)
+    return { archetype: 'The Polyglot', roleNote: 'Three languages each took at least a fifth of your top language mix.' };
+  if (timed && (hour >= 22 || hour < 5))
+    return { archetype: 'The Night Operator', roleNote: 'Your busiest sampled hour fell between 10 PM and 5 AM.' };
+  if (timed && hour >= 5 && hour < 12)
+    return { archetype: 'The Dawn Patrol', roleNote: 'Your busiest sampled hour fell between 5 AM and noon.' };
+  if (totalCommits >= 1200)
+    return { archetype: 'The One-Person Studio', roleNote: 'You logged at least 1,200 contributions this year.' };
+  if (totalCommits >= 400)
+    return { archetype: 'The Returning Lead', roleNote: 'You logged at least 400 contributions this year.' };
+  if (community.followers >= 500 || community.totalStars >= 1000)
+    return { archetype: 'The Headliner', roleNote: community.followers >= 500 ? 'At least 500 people follow your work.' : 'Your projects have earned at least 1,000 stars.' };
+  return { archetype: 'The Indie Maker', roleNote: 'An independent credit for your year in code.' };
 }
 
 export function calculateProductivity(hourCounts: Record<number, number>): ProductivityData {

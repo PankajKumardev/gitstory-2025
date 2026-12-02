@@ -36,7 +36,7 @@
 | 📊 **Live GitHub & GitLab Data** | Real-time stats fetched from GitHub/GitLab API — commits, PRs, issues, reviews |
 | 🔐 **OAuth Authentication** | One-click login with GitHub or GitLab |
 | 🌓 **Dark/Light Theme** | Toggle between themes on main page and slides |
-| 🧬 **Smart Archetypes** | AI-determined coding personas: *Night Owl*, *Weekend Warrior*, *Grid Painter*, and more |
+| 🧬 **Smart Archetypes** | Activity-based screen credits including *The Script Doctor*, *The Night Operator*, and *The Series Regular* |
 | 📈 **Velocity Charts** | Animated contribution charts powered by Recharts |
 | 🗓️ **Contribution Grid** | Visual heatmap of your 2026 coding activity |
 | 🏆 **Top 5 Repositories** | Showcase your best projects with smart ranking |
@@ -126,20 +126,22 @@ Experience your year through **13 cinematic slides**:
 
 ## 🧬 Archetypes
 
-Based on your **behavior patterns**, you'll be assigned one of these personas:
+The first matching credit wins. The Zone shows the activity behind your credit.
 
-| Archetype | Criteria |
-|-----------|----------|
-| 🔀 **The Pull Request Pro** | Opens many PRs (>20% of activity) |
-| 👀 **The Reviewer** | Frequent code reviewer (>10% of activity) |
-| 🌙 **The Night Owl** | Peak activity after 10 PM |
-| 🌅 **The Early Bird** | Peak activity before noon |
-| 🗓️ **The Weekend Warrior** | >35% commits on weekends |
-| 🎨 **The Grid Painter** | 1200+ commits (green squares everywhere!) |
-| ⚡ **The Consistent** | 400+ commits, steady contributor |
-| 📋 **The Planner** | High issue-to-commit ratio |
-| ⭐ **The Community Star** | 500+ followers or 1000+ total stars |
-| 🔧 **The Tinkerer** | Default — you're exploring! |
+| Credit | Activity |
+|--------|----------|
+| The Script Doctor | Reviews exceed 10% of tracked contributions |
+| The Bridge Builder | Pull requests exceed 20% |
+| The Scout | Issues exceed 15% |
+| The Series Regular | Contributions on at least 180 different dates |
+| The Weekend Auteur | Over 35% of dated contributions fall on the weekend |
+| The Polyglot | Three languages each account for at least 20% of the top language mix |
+| The Night Operator | Peak sampled hour from 10 PM to before 5 AM |
+| The Dawn Patrol | Peak sampled hour from 5 AM to before noon |
+| The One-Person Studio | At least 1,200 contributions |
+| The Returning Lead | At least 400 contributions |
+| The Headliner | At least 500 current followers or 1,000 stars |
+| The Indie Maker | Default credit |
 
 ---
 

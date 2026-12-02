@@ -5,7 +5,7 @@ import { SlideLayout } from '../SlideLayout';
 import { GitStoryData } from '../../types';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { Download, Check, Loader2, AlertTriangle, Share2, X } from 'lucide-react';
+import { Download, Check, Loader2, AlertTriangle, Share2, Copy, Link } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -40,9 +40,10 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const [savedVariant, setSavedVariant] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showShareMenu, setShowShareMenu] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copyNotice, setCopyNotice] = useState('');
   const [edition, setEdition] = useState<'classic' | 'cut'>('cut');
   const posterRef = useRef<HTMLDivElement>(null);
+  const shareButton = useRef<HTMLButtonElement>(null);
   const variant = `${edition}-${theme}`;
   const hasDownloaded = savedVariant === variant;
   
@@ -54,14 +55,40 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   }
   const busiestWeek = Math.max(1, ...weeklyTotals);
 
-  const shareText = `My GitStory Wrapped ${data.year}:\n\n${data.totalCommits} contributions\n${data.topLanguages[0]?.name || 'Code'} mastery\n${data.community.totalStars} total stars\n\nCheck out your GitStory too!`;
   const shareUrl = 'https://gitstory.pankajk.tech/';
+  const shareTitle = `In my ${data.year} GitStory, I’m ${data.archetype}.`;
+  const activeDays = data.velocityData.filter(day => day.commits > 0).length;
+  const days = activeDays > 1 ? ` across ${activeDays} days` : '';
+  const count = data.totalCommits.toLocaleString('en-US');
+  const streak = data.longestStreak > 1 ? ` My longest streak ran for ${data.longestStreak} days.` : '';
+  const project = data.topRepo.url ? `\nFeatured project: ${data.topRepo.name}.` : '';
+  const storyLine = data.totalCommits > 0
+    ? `I made ${count} contribution${data.totalCommits === 1 ? '' : 's'}${days}.${streak}`
+    : 'My GitStory is ready for the credits.';
+  const shareText = `${shareTitle}\n\n${storyLine}${project}`;
+  const shortCaption = Array.from(shareText).length <= 235 ? shareText : `${shareTitle}\n\n${storyLine}`;
+
+  async function copyShare(kind: 'caption' | 'link') {
+    try {
+      await navigator.clipboard.writeText(kind === 'caption' ? shareText + '\n' + shareUrl : shareUrl);
+      setCopyNotice(kind === 'caption' ? 'Caption and link copied' : 'Link copied');
+      setShowShareMenu(false);
+      shareButton.current?.focus();
+    } catch {
+      setCopyNotice('Clipboard unavailable. Select a sharing app.');
+    }
+  }
+  useEffect(() => {
+    if (!copyNotice) return;
+    const timer = window.setTimeout(() => setCopyNotice(''), 2800);
+    return () => window.clearTimeout(timer);
+  }, [copyNotice]);
 
   const shareLinks = [
     {
       name: 'X / Twitter',
       icon: <TwitterIcon />,
-      url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`
+      url: `https://twitter.com/intent/tweet?text=${encodeURIComponent(shortCaption)}&url=${encodeURIComponent(shareUrl)}`
     },
     {
       name: 'LinkedIn',
@@ -71,7 +98,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
     {
       name: 'Reddit',
       icon: <RedditIcon />,
-      url: `https://reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareText)}`
+      url: `https://reddit.com/submit?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareTitle)}`
     },
     {
       name: 'WhatsApp',
@@ -242,9 +269,9 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
           <button
             className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all active:scale-95 ${
               hasDownloaded 
-                ? "bg-green-500 text-white" 
+                ? "bg-green-800 text-white"
                 : error 
-                  ? "bg-red-500 text-white"
+                  ? "bg-red-800 text-white"
                   : isDark ? "bg-white text-black hover:bg-neutral-200" : "bg-black text-white hover:bg-neutral-800"
             }`}
             onClick={handleDownload}
@@ -274,8 +301,14 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
             )}
           </button>
 
-          <div className="relative">
-            <button
+          <div className="relative" onKeyDown={e => {
+            if (showShareMenu && e.key === 'Escape') {
+              e.stopPropagation();
+              setShowShareMenu(false);
+              shareButton.current?.focus();
+            }
+          }}>
+            <button ref={shareButton} aria-expanded={showShareMenu} aria-controls="share-panel"
               className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all active:scale-95 ${isDark ? 'bg-white/10 text-white border border-white/20 hover:bg-white/20' : 'bg-black/10 text-black border border-black/20 hover:bg-black/20'}`}
               onClick={(e) => { e.stopPropagation(); setShowShareMenu(!showShareMenu); }}
               onPointerDown={(e) => e.stopPropagation()}
@@ -291,11 +324,12 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -10, scale: 0.95 }}
                   transition={{ duration: 0.15 }}
-                  className={`absolute bottom-full mb-2 right-0 min-w-[180px] py-2 rounded-xl shadow-xl border ${isDark ? 'bg-neutral-900 border-neutral-700' : 'bg-white border-neutral-200'}`}
+                  id="share-panel" role="region" aria-label="Share your story" className="share-panel"
                   onClick={(e) => e.stopPropagation()}
                   onPointerDown={(e) => e.stopPropagation()}
                 >
-                  {shareLinks.map((link) => (
+                  <div className="share-preview"><h2>Your caption</h2><p>{shareText}</p></div>
+                  <div className="share-destinations">{shareLinks.map((link) => (
                     <a
                       key={link.name}
                       href={link.url}
@@ -307,25 +341,14 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                       <span className={isDark ? 'text-neutral-400' : 'text-neutral-500'}>{link.icon}</span>
                       <span className="text-sm font-medium">{link.name}</span>
                     </a>
-                  ))}
-                  <div className={`my-1 border-t ${isDark ? 'border-neutral-700' : 'border-neutral-200'}`} />
-                  <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(shareUrl);
-                      setCopied(true);
-                      setShowShareMenu(false);
-                      setTimeout(() => setCopied(false), 2000);
-                    }}
-                    className={`flex items-center gap-3 px-4 py-2.5 w-full transition-colors ${isDark ? 'text-neutral-300 hover:bg-white/10' : 'text-neutral-700 hover:bg-black/5'}`}
-                  >
-                    <span className={isDark ? 'text-neutral-400' : 'text-neutral-500'}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                      </svg>
-                    </span>
-                    <span className="text-sm font-medium">Copy Link</span>
-                  </button>
+                  ))}</div>
+                  <div className="share-copy-actions">
+                  {(['caption', 'link'] as const).map(kind => <button key={kind}
+                    onClick={() => void copyShare(kind)}
+                    className={`flex items-center gap-3 px-4 py-2.5 w-full transition-colors text-sm ${isDark ? 'text-neutral-300 hover:bg-white/10' : 'text-neutral-700 hover:bg-black/5'}`}>
+                    {kind === 'caption' ? <Copy size={17} /> : <Link size={17} />}
+                    {kind === 'caption' ? 'Copy caption' : 'Copy link'}
+                  </button>)}</div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -333,14 +356,14 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
         </motion.div>
 
         <AnimatePresence>
-          {copied && (
+          {copyNotice && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className={`fixed bottom-8 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-sm font-medium shadow-lg ${isDark ? 'bg-white text-black' : 'bg-black text-white'}`}
+              role="status" className={`fixed bottom-8 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-sm font-medium shadow-lg ${isDark ? 'bg-white text-black' : 'bg-black text-white'}`}
             >
-              Link copied!
+              {copyNotice}
             </motion.div>
           )}
         </AnimatePresence>

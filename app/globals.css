@@ -349,7 +349,7 @@ body {
 .hour-axis { display:flex; justify-content:space-between; }
 .zone-persona { border-top:1px solid var(--border-color); padding-top:1rem; margin-top:1rem; }
 .zone-persona .scene-label { font-size:.65rem; margin-bottom:.1rem; }
-.zone-persona p:last-child { font:italic clamp(1.5rem,3.6vw,2.3rem)/1.2 var(--font-serif); }
+.zone-persona h2 { font:italic clamp(1.5rem,3.6vw,2.3rem)/1.2 var(--font-serif); }
 @media(max-width:650px) {
   .zone-scene { display:flex; flex-direction:column; gap:clamp(.55rem,2.5dvh,1.5rem); text-align:center; }
   .zone-dial { width:min(65vw,31dvh,16rem); }
@@ -389,3 +389,88 @@ body {
 .hour-scrubber input::-moz-range-track { height:1px; background:var(--text-secondary); }
 .hour-scrubber input::-webkit-slider-thumb { appearance:none; width:12px; height:12px; margin-top:-5.5px; border-radius:50%; background:var(--text-primary); border:2px solid var(--bg-primary); box-shadow:0 0 0 1px var(--text-secondary); }
 .hour-scrubber input::-moz-range-thumb { width:9px; height:9px; border-radius:50%; background:var(--text-primary); border:2px solid var(--bg-primary); box-shadow:0 0 0 1px var(--text-secondary); }
+
+/* A film jacket for the entry screen and a projector leader for the opening titles. */
+body:has(.premiere) { overflow:auto; touch-action:auto; }
+.premiere { min-height:100svh; width:min(100%,80rem); margin:auto; padding:0 clamp(1.35rem,6vw,5.5rem) 2rem; }
+.premiere-header { display:flex; justify-content:space-between; align-items:center; min-height:4.6rem; border-bottom:1px solid var(--border-color); }
+.premiere-mark { font:italic 1.85rem/1 var(--font-serif); letter-spacing:-.04em; }
+.premiere-tools { display:flex; gap:.48rem; align-items:center; }
+.premiere-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.83fr); align-items:center; gap:clamp(3rem,10vw,10rem); padding:clamp(2.2rem,7vh,5rem) 0; max-width:66rem; margin:auto; }
+.premiere-intro { max-width:27rem; }
+.premiere-intro .scene-label { font-size:.72rem; }
+.premiere-intro h1 { font:clamp(4rem,7vw,7rem)/.88 var(--font-serif); letter-spacing:-.055em; }
+.premiere-description { color:var(--text-secondary); font-size:clamp(1rem,1.4vw,1.14rem); line-height:1.45; max-width:32ch; margin:1.15rem 0 1.45rem; text-wrap:pretty; }
+.premiere form { max-width:25rem; }
+.premiere input[type=text] { text-align:left; padding:.8rem 1rem; font-size:.95rem; border-radius:.35rem; }
+.premiere button[type=submit] { border-radius:.35rem; padding:.75rem 1rem; margin-top:-.45rem; }
+.premiere input::placeholder { color:var(--text-secondary); }
+.premiere form .text-neutral-400,.premiere form .text-neutral-500,.premiere form .text-neutral-600 { color:var(--text-secondary); }
+.premiere-sample { text-align:left; width:100%; border-top:1px solid var(--border-color); }
+.sample-image { display:block; position:relative; isolation:isolate; aspect-ratio:4/5; overflow:hidden; background:#090a0b; }
+.sample-image img { width:100%; height:100%; object-fit:cover; }
+.sample-year { position:absolute; bottom:4%; left:6%; font:italic clamp(4rem,9vw,8rem)/.95 var(--font-serif); letter-spacing:-.07em; color:#f4f3f1; }
+.sample-year em,.opening-type em { color:#83a9e5; }
+.sample-caption { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--text-tertiary); padding:.78rem 0; font:.78rem var(--font-mono); }
+.light .sample-image { background:#f2f1ed; }
+.light .sample-image img { filter:grayscale(1) invert(1); }
+.light .sample-year { color:#171b20; }
+.light .sample-year em,.light .opening-type em { color:#24538e; }
+.premiere :is(a,button,input):focus-visible { outline:2px solid var(--focus-ink); outline-offset:3px; }
+.role-note { margin-top:.4rem; color:var(--text-secondary); font:.85rem/1.4 var(--font-sans); }
+.opening-titles { margin:auto; width:min(100%,51rem); }
+.opening-credits,.opening-byline { display:flex; align-items:baseline; justify-content:space-between; gap:.9rem; padding:.85rem 0; }
+.opening-credits,.opening-byline span { color:var(--text-secondary); font:.72rem/1.5 var(--font-mono); }
+.opening-screen { position:relative; isolation:isolate; overflow:hidden; display:grid; place-items:center; min-height:min(52dvh,24rem); background:var(--bg-secondary); border-block:1px solid var(--border-color); }
+.opening-leader { position:absolute; z-index:-1; top:50%; left:50%; width:min(90%,21rem,47dvh); aspect-ratio:1; transform:translate(-50%,-50%); border:1px solid var(--border-color); border-radius:50%; }
+.opening-leader::before { content:""; position:absolute; inset:6%; border:1px solid var(--border-color); border-radius:50%; }
+.opening-leader i { display:block; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent 0deg 295deg,color-mix(in srgb,var(--text-primary) 9%,transparent) 359deg,transparent 360deg); }
+.opening-type { text-align:center; }
+.opening-type p { font:italic clamp(1.45rem,4vw,2.75rem)/1.1 var(--font-serif); }
+.opening-type h1 { font:clamp(5.6rem,16vw,12rem)/.86 var(--font-serif); letter-spacing:-.065em; }
+.opening-byline { justify-content:center; align-items:center; }
+.opening-byline strong { min-width:0; overflow-wrap:anywhere; font:italic clamp(1.45rem,3.5vw,2.3rem)/1.1 var(--font-serif); }
+@media(max-width:680px) {
+  .premiere-layout { grid-template-columns:1fr; gap:1.45rem; max-width:27rem; padding:1.65rem 0 .5rem; }
+  .premiere-header { min-height:3.5rem; }
+  .premiere-intro h1 br { display:none; }
+  .premiere-intro h1 em::before { content:' '; }
+  .premiere-intro h1 { font-size:clamp(3rem,12.6vw,4.65rem); }
+  .premiere-description { margin:.75rem 0 1.1rem; }
+  .premiere form { max-width:none; }
+  .sample-image { aspect-ratio:2.85; }
+  .sample-image img { object-position:center 45%; }
+  .sample-year { font-size:clamp(3rem,14vw,5rem); bottom:8%; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .premiere-intro,.opening-type { animation:story-rise .7s ease-out backwards; }
+  .premiere-sample,.opening-byline { animation:story-rise .7s .18s ease-out backwards; }
+  .opening-leader i { animation:spin 6s linear 1; }
+  [data-playback=paused] .opening-leader i { animation-play-state:paused; }
+  .sample-image img,.sample-caption svg { transition:transform .55s ease-out; }
+  .premiere-sample:is(:hover,:focus-visible) img { transform:scale(1.035); }
+  .premiere-sample:is(:hover,:focus-visible) .sample-caption svg { transform:translateX(-.25rem); }
+}
+:root { --focus-ink:#8cb9ff; }
+:root.light { --focus-ink:#245a9b; --color-hero-blue:#245a9b; --color-hero-purple:#60369a; }
+.light .text-emerald-400 { color:#086547; }
+.light .premiere .home-error { background:#fff6ef; border-color:#ba8771; }
+.premiere .home-error .text-white { color:var(--text-primary); }
+.light .premiere :is(.text-red-400,.text-red-500) { color:#982f3b; }
+.light .premiere :is(.text-green-400,.text-green-500) { color:#13633c; }
+.light .premiere :is(.text-orange-400,.text-yellow-400) { color:#874710; }
+.light .credit-stars svg,.light .jacket-footer svg { color:#7c5c23; }
+.light .trace-peak { background:#386bab; }
+.light .mix-legend i { outline:1px solid #0004; }
+.share-panel { position:absolute; right:0; bottom:calc(100% + .6rem); width:min(19.5rem,calc(50vw + 6.4rem)); max-height:67dvh; overflow:auto; overscroll-behavior:contain; touch-action:pan-y; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border-color); box-shadow:0 .8rem 2.4rem #0003; border-radius:.6rem; padding:.65rem; cursor:auto; }
+.share-preview { padding:.3rem .45rem .8rem; }
+.share-preview h2 { font:italic 1.6rem/1.1 var(--font-serif); margin-bottom:.45rem; }
+.share-preview p { white-space:pre-line; overflow-wrap:anywhere; font-size:.88rem; line-height:1.4; color:var(--text-secondary); user-select:text; }
+.share-destinations,.share-copy-actions { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--border-color); }
+.share-panel :is(button,a) { padding:.63rem .4rem; gap:.4rem; }
+.grid-day { width:clamp(.49rem,calc((100vw - 10rem) / 20),1rem); aspect-ratio:1; }
+.light .language-swatch { outline:1px solid #0006; }
+@media(prefers-reduced-motion:no-preference) {
+  .light .star-exposure svg { animation-name:silver-trails; }
+  @keyframes silver-trails { from { opacity:.75; transform:rotate(-16deg); } to { opacity:1; transform:rotate(5deg); } }
+}

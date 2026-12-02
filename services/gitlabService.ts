@@ -4,7 +4,7 @@ import {
   calculateLanguageScores, 
   getTopLanguages, 
   calculateRepoScore, 
-  calculateArchetype,
+  castDeveloper,
   calculateProductivity 
 } from "./scoringAlgorithms";
 
@@ -177,10 +177,6 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
       }
     }
 
-    if (topLanguages.length === 0) {
-      topLanguages.push({ name: "Polyglot", count: 1, percentage: 100, color: "#FFFFFF" });
-    }
-
     const topRepo: Repository = bestProject ? {
       name: bestProject.name,
       description: bestProject.description || "No description provided.",
@@ -218,7 +214,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     };
 
     // E. Archetype
-    const archetype = calculateArchetype(contributionBreakdown, communityStats, totalCommits, productivity, weekdayStats);
+    const role = castDeveloper({ contributionBreakdown, community: communityStats, totalCommits, productivity, weekdayStats, velocityData, topLanguages });
 
     return {
       username: user.username,
@@ -233,7 +229,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
       velocityData,
       weekdayStats,
       productivity,
-      archetype,
+      ...role,
       contributionBreakdown,
       community: communityStats
     };
