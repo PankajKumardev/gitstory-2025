@@ -1,7 +1,6 @@
 'use client'
 
 import { memo } from 'react';
-import { motion } from 'framer-motion';
 import { GitStoryData } from '../../types';
 import { SlideLayout } from '../SlideLayout';
 
@@ -27,7 +26,7 @@ export const PeakMonthSlide = memo(function PeakMonthSlide({ data }: { data: Git
           const date=new Date(Date.UTC(data.year,month,i+1)).toISOString().slice(0,10);
           const count=counts.get(date) ?? 0;
           return <span key={date} title={`${date} · ${count} contributions`} className={count ? 'worked' : ''}
-            style={{gridColumnStart:i===0 ? first.getUTCDay()+1 : undefined}}>{i+1}</span>;
+            style={{animationDelay: `${140 + i * 42}ms`, gridColumnStart:i===0 ? first.getUTCDay()+1 : undefined}}>{i+1}</span>;
         })}
       </div>}
       {peak>0 && <p className="credit-meta month-key"><i/> Active day</p>}
@@ -52,7 +51,7 @@ export const PeakDaySlide = memo(function PeakDaySlide({ data }: { data: GitStor
           {Array.from({length:n},(_,i)=>{
             const selected=i+1===date.getUTCDate();
             const count=counts.get(peak.isoDate.slice(0,8)+String(i+1).padStart(2,'0')) ?? 0;
-            return <div key={i} className={selected ? 'trace-day trace-peak' : 'trace-day'} style={{height:`${100*count/highest}%`}}>
+            return <div key={i} className={selected ? 'trace-day trace-peak' : 'trace-day'} style={{height:`${100*count/highest}%`, animationDelay: `${150 + i * 28}ms`}}>
               {selected && <span>{highest.toLocaleString()}</span>}
             </div>;
           })}

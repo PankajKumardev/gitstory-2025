@@ -20,7 +20,7 @@ export const CompositionSlide = memo(function CompositionSlide({ data }: { data:
       <h1 className="scene-heading text-center">How you built it.</h1>
       <div className="mix-body">
         <motion.div initial={{ opacity: 0, rotate: -12 }} animate={{ opacity: 1, rotate: 0 }} transition={{ duration: .85 }} className="mix-disc">
-          <svg viewBox="0 0 240 240" aria-hidden="true">
+          <svg className="ring-reveal" viewBox="0 0 240 240" aria-hidden="true">
             <circle cx="120" cy="120" r="94" fill="none" stroke="var(--bg-tertiary)" strokeWidth="31" />
             {rows.map(row => {
               const start = offset;
@@ -33,7 +33,7 @@ export const CompositionSlide = memo(function CompositionSlide({ data }: { data:
           </svg>
           <div className="disc-caption"><b>{total.toLocaleString()}</b><span>{b.usesCalendarTotal ? 'PRs, issues & reviews' : 'tracked actions'}</span></div>
         </motion.div>
-        <dl className="mix-legend">{rows.map(row=><div key={row.label}><dt><i style={{ background:row.color }} />{row.label}</dt><dd>{row.value.toLocaleString()}</dd></div>)}</dl>
+        <dl className="mix-legend">{rows.map((row,i)=><div key={row.label} style={{animationDelay: `${500 + i * 160}ms`}}><dt><i style={{ background:row.color }} />{row.label}</dt><dd>{row.value.toLocaleString()}</dd></div>)}</dl>
       </div>
       {b.usesCalendarTotal && <p className="theme-text-secondary text-sm text-center mt-3">{b.commits.toLocaleString()} calendar contributions overall</p>}
     </section>

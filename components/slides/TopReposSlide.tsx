@@ -14,7 +14,7 @@ export function TopReposSlide({ data }: { data: GitStoryData }) {
       <h1 className="scene-heading">{repos.length === 5 ? 'Your top five.' : 'Your top projects.'}</h1>
       <ol className="shortlist-rows">
         {repos.map((repo,i) => <motion.li key={repo.url || repo.name} initial={{ opacity: 0, y: 9 }}
-          animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .085 }}>
+          animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 + i * .20, duration: .50 }}>
           <a className="credit-entry" href={repo.url} target="_blank" rel="noopener noreferrer">
             <span className="rank-art"><ProjectArtwork name={repo.name} /></span>
             <span className="min-w-0"><span className="credit-meta">{String(i+1).padStart(2,'0')} / {repo.language}</span>

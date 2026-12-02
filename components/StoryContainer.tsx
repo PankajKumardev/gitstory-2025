@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { GitStoryData, SlideType } from '../types';
 import { SLIDE_DURATION_MS } from '../constants';
@@ -16,7 +16,7 @@ import { LanguagesSlide } from './slides/LanguagesSlide';
 import { TopReposSlide } from './slides/TopReposSlide';
 import { RepoSlide } from './slides/RepoSlide';
 import { PosterSlide } from './slides/PosterSlide';
-import { X, Sun, Moon, Play, Pause, Share2 } from 'lucide-react';
+import { X, Sun, Moon, Play, Pause } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
 interface StoryContainerProps {
@@ -31,52 +31,56 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   const [isPaused, setIsPaused] = useState(false);
   const [isHolding, setIsHolding] = useState(false);
   const totalSlides = SlideType.POSTER + 1;
-  const progressIntervalRef = useRef<number | null>(null);
-  const [progress, setProgress] = useState(0);
-  
+  const activeFill = useRef<HTMLDivElement>(null);
+  const clock = useRef<Animation | null>(null);
+  const [hidden, setHidden] = useState(() => document.hidden);
+  const stopped = isPaused || isHolding || hidden;
   const isLastSlide = currentSlide === SlideType.POSTER;
 
   const handleNext = useCallback(() => {
-    if (currentSlide < totalSlides - 1) {
-      setCurrentSlide(prev => prev + 1);
-      setProgress(0);
-    } else {
-      onComplete();
-    }
-  }, [currentSlide, onComplete]);
+    if (isLastSlide) onComplete();
+    else setCurrentSlide(index => index === currentSlide ? index + 1 : index);
+  }, [currentSlide, isLastSlide, onComplete]);
 
   const handlePrev = useCallback(() => {
-    if (currentSlide > 0) {
-      setCurrentSlide(prev => prev - 1);
-      setProgress(0);
-    }
-  }, [currentSlide]);
+    setCurrentSlide(index => Math.max(0, index - 1));
+  }, []);
+
+  // The visible segment is the clock. Its finish event advances exactly this slide.
+  useLayoutEffect(() => {
+    if (isLastSlide || !activeFill.current) return;
+    const animation = activeFill.current.animate(
+      [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+      { duration: SLIDE_DURATION_MS, easing: 'linear', fill: 'both' }
+    );
+    clock.current = animation;
+    animation.onfinish = () => {
+      setCurrentSlide(index => index === currentSlide ? index + 1 : index);
+    };
+    return () => {
+      animation.onfinish = null;
+      animation.cancel();
+      clock.current = null;
+    };
+  }, [currentSlide, isLastSlide]);
+
+  useLayoutEffect(() => {
+    if (stopped) clock.current?.pause();
+    else clock.current?.play();
+  }, [stopped, currentSlide]);
 
   useEffect(() => {
-    if (isPaused || isHolding || isLastSlide) return;
-
-    const startTime = Date.now();
-    const startProgress = progress;
-
-    const animateProgress = () => {
-      const elapsed = Date.now() - startTime;
-      const newProgress = Math.min(100, startProgress + (elapsed / SLIDE_DURATION_MS) * 100);
-      
-      setProgress(newProgress);
-
-      if (newProgress < 100) {
-        progressIntervalRef.current = requestAnimationFrame(animateProgress);
-      } else {
-        handleNext();
+    const visibilityChanged = () => {
+      setHidden(document.hidden);
+      if (document.hidden) {
+        clock.current?.pause();
+        press.current = null;
+        setIsHolding(false);
       }
     };
-
-    progressIntervalRef.current = requestAnimationFrame(animateProgress);
-
-    return () => {
-      if (progressIntervalRef.current) cancelAnimationFrame(progressIntervalRef.current);
-    };
-  }, [currentSlide, isPaused, isHolding, handleNext, isLastSlide]);
+    document.addEventListener('visibilitychange', visibilityChanged);
+    return () => document.removeEventListener('visibilitychange', visibilityChanged);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -152,6 +156,7 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   return (
     <div 
       className={`fixed inset-0 w-full h-[100dvh] select-none cursor-pointer transition-colors ${isDark ? 'bg-black' : 'bg-white'}`}
+      data-playback={stopped ? 'paused' : 'playing'}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
       onPointerLeave={cancelPress}
@@ -159,12 +164,12 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
     >
       <div className="absolute top-4 left-2 right-2 flex gap-1 z-50">
         {Array.from({ length: totalSlides }).map((_, idx) => (
-          <div key={idx} className={`h-1 flex-1 rounded-full overflow-hidden ${isDark ? 'bg-neutral-800' : 'bg-neutral-300'}`}>
-            <div 
-              className={`h-full transition-all duration-100 ease-linear ${isDark ? 'bg-white' : 'bg-neutral-800'}`}
-              style={{ 
-                width: idx < currentSlide ? '100%' : idx === currentSlide ? (isLastSlide ? '100%' : `${progress}%`) : '0%' 
-              }}
+          <div key={idx} aria-current={idx === currentSlide ? 'step' : undefined}
+            aria-label={`Slide ${idx + 1} of ${totalSlides}`} className={`h-1 flex-1 rounded-full overflow-hidden ${isDark ? 'bg-neutral-800' : 'bg-neutral-300'}`}>
+            <div
+              ref={idx === currentSlide ? activeFill : undefined}
+              className={`h-full origin-left ${isDark ? 'bg-white' : 'bg-neutral-800'}`}
+              style={{ transform: idx < currentSlide || (idx === currentSlide && isLastSlide) ? 'scaleX(1)' : 'scaleX(0)' }}
             />
           </div>
         ))}

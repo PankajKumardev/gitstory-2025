@@ -19,7 +19,7 @@ export function RoutineSlide({ data }: { data: GitStoryData }) {
         const leading=peak > 0 && value === peak;
         return <div key={name} className={leading ? 'week-column leading-day' : 'week-column'} aria-label={`${name}: ${value}`}>
           <div className="week-well"><motion.div className="week-bar" style={{height:`${peak ? 100*value/peak : 0}%`}}
-            initial={{scaleY:0}} animate={{scaleY:1}} transition={{duration:.6, delay:i*.055}} /></div>
+            initial={{scaleY:0}} animate={{scaleY:1}} transition={{duration:.82, delay:.18+i*.12}} /></div>
           <span>{name.slice(0,3)}</span><small>{compact.format(value)}</small>
         </div>;
       })}</div>

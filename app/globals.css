@@ -257,3 +257,56 @@ body {
  .mix-body {flex-direction:column;gap:0;} .mix-disc{width:min(64%,23vh);}
  .mix-legend{width:min(100%,20rem);max-width:none;} .mix-legend div {padding:.45rem 0;}
 }
+
+/* Keep the exported print outside the animated layer. */
+.poster-entrance { width:min(100%,23rem,53dvh); }
+.poster-entrance .final-print { width:100%; }
+
+@keyframes story-rise {
+  from { opacity:0; transform:translateY(.6rem); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes calendar-stamp {
+  from { opacity:0; transform:scale(.58); }
+  72% { opacity:1; transform:scale(1.08); }
+  to { opacity:1; transform:scale(1); }
+}
+@keyframes trace-grow {
+  from { transform:scaleY(0); }
+  to { transform:scaleY(1); }
+}
+@keyframes record-sweep {
+  from { clip-path:inset(0 100% 0 0); }
+  to { clip-path:inset(0); }
+}
+@keyframes trail-exposure {
+  from { opacity:.12; transform:rotate(-16deg); }
+  to { opacity:1; transform:rotate(5deg); }
+}
+@keyframes jacket-zoom {
+  from { transform:scale(1.18) translateY(2%); }
+  to { transform:scale(1); }
+}
+@keyframes print-develop {
+  from { opacity:.12; filter:brightness(.6); transform:translateY(.75rem) scale(.96); }
+  to { opacity:1; filter:brightness(1); transform:none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .month-proof span { animation:calendar-stamp .48s ease-out backwards; }
+  .month-key, .peak-note { animation:story-rise .55s 1.1s backwards; }
+  .trace-day { transform-origin:bottom; animation:trace-grow .7s cubic-bezier(.2,.8,.3,1) backwards; }
+  .trace-peak span { animation:calendar-stamp-label .5s 1.35s backwards; }
+  .ring-reveal { animation:record-sweep 1.25s cubic-bezier(.35,0,.2,1) backwards; }
+  .mix-legend > div { animation:story-rise .55s backwards; }
+  .star-exposure svg { transform-origin:50% 110%; animation:trail-exposure 5.6s ease-out both; }
+  .impact-pair { animation:story-rise .7s .7s backwards; }
+  .jacket-image { overflow:hidden; }
+  .jacket-image .repo-art { animation:jacket-zoom 4.8s ease-out both; }
+  .jacket-copy { animation:story-rise .68s .35s backwards; }
+  .poster-entrance { animation:print-develop 1.1s ease-out backwards; }
+  [data-playback="paused"] :is(.star-exposure svg,.jacket-image .repo-art) { animation-play-state:paused; }
+}
+@keyframes calendar-stamp-label {
+  from { opacity:0; transform:translate(-50%,.4rem); }
+  to { opacity:1; transform:translate(-50%,0); }
+}

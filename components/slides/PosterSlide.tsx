@@ -152,7 +152,8 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
       <div className="flex-1 flex flex-col items-center justify-center h-full">
         
         {edition === 'cut' ? (
-          <div key="cut" ref={posterRef} className="final-print">
+          <div key="cut" className="poster-entrance">
+          <div ref={posterRef} className="final-print">
             <img className="print-image" src="/film-negative.webp" alt="" />
             <div className="print-top"><span>GitStory</span><span>{data.year}</span></div>
             <div className="print-main">
@@ -165,6 +166,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                 <div><dt>Top language</dt><dd>{data.topLanguages[0]?.name || '—'}</dd></div></dl>
               <p><span>Featured project</span> {data.topRepo.name}</p>
             </div>
+          </div>
           </div>
         ) : (
         <motion.div 
