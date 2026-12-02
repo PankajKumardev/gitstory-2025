@@ -43,7 +43,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const [copied, setCopied] = useState(false);
   const posterRef = useRef<HTMLDivElement>(null);
   
-  const shareText = `My GitHub Wrapped 2025:\n\n${data.totalCommits} commits\n${data.topLanguages[0]?.name || 'Code'} mastery\n${data.community.totalStars} stars earned\n\nCheck out your GitStory too!`;
+  const shareText = `My GitHub Wrapped ${data.year}:\n\n${data.totalCommits} commits\n${data.topLanguages[0]?.name || 'Code'} mastery\n${data.community.totalStars} total stars\n\nCheck out your GitStory too!`;
   const shareUrl = 'https://gitstory.pankajk.tech/';
 
   const shareLinks = [
@@ -163,7 +163,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
             />
             <div className="text-right">
                <h1 className={`text-3xl font-serif italic ${isDark ? 'text-white' : 'text-black'}`}>GitStory</h1>
-               <div className={`text-xl font-mono tracking-tighter ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>2025</div>
+               <div className={`text-xl font-mono tracking-tighter ${isDark ? 'text-neutral-500' : 'text-neutral-600'}`}>{data.year}</div>
             </div>
           </div>
 

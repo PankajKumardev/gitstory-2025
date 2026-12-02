@@ -1,16 +1,17 @@
+import { STORY_YEAR, START_DATE } from "./lib/storyYear";
 import { GitStoryData } from "./types";
 
 export const SLIDE_DURATION_MS = 6000; // 6 seconds per slide
 
 const generateYearlyData = () => {
   const data = [];
-  const startDate = new Date('2025-01-01');
+  const startDate = new Date(START_DATE);
   
   for (let i = 0; i < 365; i++) {
     const currentDate = new Date(startDate);
-    currentDate.setDate(startDate.getDate() + i);
+    currentDate.setUTCDate(startDate.getUTCDate() + i);
     
-    const dayOfWeek = currentDate.getDay();
+    const dayOfWeek = currentDate.getUTCDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     
     let commitCount = 0;
@@ -31,7 +32,7 @@ const generateYearlyData = () => {
     }
 
     data.push({
-      date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
       commits: commitCount,
     });
   }
@@ -48,11 +49,11 @@ const weekdayStats = [0, 0, 0, 0, 0, 0, 0];
 
 velocityData.forEach((day, index) => {
     // Reconstruct date roughly for mock
-    const date = new Date('2025-01-01');
-    date.setDate(date.getDate() + index);
+    const date = new Date(START_DATE);
+    date.setUTCDate(date.getUTCDate() + index);
     
     if (day.commits > 0) {
-        weekdayStats[date.getDay()] += day.commits;
+        weekdayStats[date.getUTCDay()] += day.commits;
         currentStreak++;
         if (currentStreak > maxStreak) maxStreak = currentStreak;
     } else {
@@ -63,7 +64,7 @@ velocityData.forEach((day, index) => {
 export const MOCK_DATA: GitStoryData = {
   username: "creative-dev",
   avatarUrl: "https://picsum.photos/200/200",
-  year: 2025,
+  year: STORY_YEAR,
   totalCommits: totalCommits,
   longestStreak: maxStreak || 12,
   busiestDay: "Thursdays",

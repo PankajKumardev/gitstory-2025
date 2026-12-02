@@ -1,3 +1,4 @@
+import { isInStoryYear } from "../lib/storyYear";
 export const SCORING_CONFIG = {
   language: {
     baseWeight: 1,           
@@ -29,7 +30,7 @@ export const SCORING_CONFIG = {
     sizeMaxPoints: 15,
     openIssuesLogMultiplier: 4,
     openIssuesMaxPoints: 8,
-    createdIn2025Bonus: 10,
+    createdInStoryYearBonus: 10,
   }
 };
 
@@ -42,7 +43,6 @@ interface LanguageScore {
 
 export function calculateLanguageScores(repos: any[]): Map<string, LanguageScore> {
   const langMap = new Map<string, LanguageScore>();
-  const year2025 = new Date('2025-01-01');
   const { baseWeight, recentActivityBonus, diversityThreshold, diversityBonus } = SCORING_CONFIG.language;
   
   repos.forEach((repo) => {
@@ -51,8 +51,7 @@ export function calculateLanguageScores(repos: any[]): Map<string, LanguageScore
     if (!repo.language) return;
     
     const lang = repo.language;
-    const pushedAt = new Date(repo.pushed_at);
-    const isActiveIn2025 = pushedAt >= year2025;
+    const isActiveInStoryYear = isInStoryYear(repo.pushed_at);
     
     if (!langMap.has(lang)) {
       langMap.set(lang, {
@@ -66,11 +65,11 @@ export function calculateLanguageScores(repos: any[]): Map<string, LanguageScore
     const score = langMap.get(lang)!;
     score.repoCount++;
     
-    if (isActiveIn2025) {
+    if (isActiveInStoryYear) {
       score.recentCount++;
     }
     
-    score.weight += baseWeight + (isActiveIn2025 ? recentActivityBonus : 0);
+    score.weight += baseWeight + (isActiveInStoryYear ? recentActivityBonus : 0);
   });
   
   langMap.forEach((score) => {
@@ -92,8 +91,6 @@ export function getTopLanguages(langMap: Map<string, LanguageScore>, topN: numbe
 export function calculateRepoScore(repo: any): number {
   let score = 0;
   const config = SCORING_CONFIG.repo;
-  const now = new Date();
-  const year2025Start = new Date('2025-01-01');
 
   score += Math.min(
     Math.log10(repo.stargazers_count + 1) * config.stars.logMultiplier,
@@ -105,8 +102,7 @@ export function calculateRepoScore(repo: any): number {
     config.forks.maxPoints
   );
   
-  const pushedAt = new Date(repo.pushed_at);
-  if (pushedAt >= year2025Start && config.recency.maxPoints > 0) {
+  if (isInStoryYear(repo.pushed_at) && config.recency.maxPoints > 0) {
     score += config.recency.maxPoints;
   }
   
@@ -146,9 +142,8 @@ export function calculateRepoScore(repo: any): number {
     );
   }
   
-  const createdAt = new Date(repo.created_at);
-  if (createdAt >= year2025Start) {
-    score += config.createdIn2025Bonus;
+  if (isInStoryYear(repo.created_at)) {
+    score += config.createdInStoryYearBonus;
   }
   
   return score;

@@ -201,7 +201,7 @@ export default function Home() {
         <div className="text-center mb-12">
           <Github size={64} className="mx-auto mb-6" />
           <h1 className="text-5xl md:text-7xl font-serif italic mb-2 tracking-tight">GitStory</h1>
-          <p className={`font-sans tracking-widest text-sm uppercase ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>Your 2025 Cinematic Wrapped</p>
+          <p className={`font-sans tracking-widest text-sm uppercase ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>Your 2026 Cinematic Wrapped</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -339,7 +339,7 @@ export default function Home() {
                       <p>
                         Token stays in your browser. Enables: private repos, org repos, 5000 API calls/hr.{' '}
                         <a 
-                          href="https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=GitStory%202025" 
+                          href="https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=GitStory%202026"
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="text-hero-blue hover:underline"

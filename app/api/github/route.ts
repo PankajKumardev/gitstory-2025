@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
   
   const headers: HeadersInit = {
     'Accept': 'application/vnd.github.v3+json',
-    'User-Agent': 'GitStory-2025',
+    'User-Agent': 'GitStory-2026',
   };
   
   if (targetUrl.includes('api.github.com')) {
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
       headers: {
         'Accept': 'application/vnd.github.v3+json',
         'Content-Type': 'application/json',
-        'User-Agent': 'GitStory-2025',
+        'User-Agent': 'GitStory-2026',
         'Authorization': authHeader,
       },
       body: JSON.stringify(body),
