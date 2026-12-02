@@ -109,7 +109,7 @@ Experience your year through **13 cinematic slides**:
 | # | Slide | What It Shows |
 |---|-------|---------------|
 | 1 | **Title** | Your username & avatar with dramatic reveal |
-| 2 | **Velocity** | Animated area chart of daily commits |
+| 2 | **Velocity** | Weekly contributions, active days, and longest streak |
 | 3 | **Grid** | Full-year contribution heatmap |
 | 4 | **Busiest Month** | Monthly contributions and the peak month |
 | 5 | **Biggest Day** | The date with the most recorded contributions |
