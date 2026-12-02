@@ -42,12 +42,6 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [edition, setEdition] = useState<'classic' | 'cut'>('cut');
-  const monthly = React.useMemo(() => {
-    const result = Array<number>(12).fill(0);
-    for (const day of data.velocityData) result[new Date(day.isoDate).getUTCMonth()] += day.commits;
-    return result;
-  }, [data.velocityData]);
-  const maxMonth = Math.max(1, ...monthly);
   const posterRef = useRef<HTMLDivElement>(null);
   
   const shareText = `My GitStory Wrapped ${data.year}:\n\n${data.totalCommits} contributions\n${data.topLanguages[0]?.name || 'Code'} mastery\n${data.community.totalStars} total stars\n\nCheck out your GitStory too!`;
@@ -77,7 +71,9 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   ];
   
   useEffect(() => {
-    const duration = 3000;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const duration = 900;
+    let raf = 0;
     const end = Date.now() + duration;
 
     const frame = () => {
@@ -97,10 +93,11 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
       });
 
       if (Date.now() < end) {
-        requestAnimationFrame(frame);
+        raf = requestAnimationFrame(frame);
       }
     };
     frame();
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   const generateImage = async (skipFonts = false): Promise<void> => {
@@ -155,27 +152,19 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
       <div className="flex-1 flex flex-col items-center justify-center h-full">
         
         {edition === 'cut' ? (
-          <div key="cut" ref={posterRef} className="cut-poster">
-            <div className="flex justify-between items-center border-b theme-border pb-2">
-              <span className="font-serif italic text-2xl">GitStory</span><span className="cut-caption">Year in code</span>
+          <div key="cut" ref={posterRef} className="final-print">
+            <img className="print-image" src="/film-negative.webp" alt="" />
+            <div className="print-top"><span>GitStory</span><span>{data.year}</span></div>
+            <div className="print-main">
+              <p className="print-credit">Starring @{data.username}</p>
+              <h1>{data.archetype.replace(/^The /, '')}<em>.</em></h1>
             </div>
-            <div><p className="cut-year">{data.year}.</p>
-              <p className="font-semibold text-xl leading-tight truncate">@{data.username}</p>
-              <p className="font-serif italic text-hero-blue text-xl leading-tight">{data.archetype}</p>
+            <div className="print-bottom">
+              <dl><div><dt>Contributions</dt><dd>{data.totalCommits.toLocaleString()}</dd></div>
+                <div><dt>Longest streak</dt><dd>{data.longestStreak}d</dd></div>
+                <div><dt>Top language</dt><dd>{data.topLanguages[0]?.name || '—'}</dd></div></dl>
+              <p><span>Featured project</span> {data.topRepo.name}</p>
             </div>
-            <div>
-              <div className="cut-strip" aria-label="Monthly contribution totals">
-                {monthly.map((value,i) => <span key={i} title={String(value)} className={value === maxMonth ? 'bg-hero-blue' : 'bg-neutral-500'}
-                  style={{ height: `${value / maxMonth * 100}%` }} />)}
-              </div>
-              <div className="flex justify-between cut-caption mt-1"><span>Jan</span><span>Dec</span></div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div><p className="cut-caption">Contributions</p><p className="cut-stat">{data.totalCommits.toLocaleString()}</p></div>
-              <div><p className="cut-caption">Longest streak</p><p className="cut-stat">{data.longestStreak}d</p></div>
-            </div>
-            <div className="border-t theme-border pt-2"><p className="cut-caption">Featured project</p>
-              <p className="truncate font-semibold">{data.topRepo.name}</p></div>
           </div>
         ) : (
         <motion.div 

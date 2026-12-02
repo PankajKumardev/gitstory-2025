@@ -1,36 +1,41 @@
 'use client'
 
+import { memo } from 'react';
 import { motion } from 'framer-motion';
-import { GitCommitHorizontal, GitPullRequest, CircleDot, MessageSquare } from 'lucide-react';
 import { GitStoryData } from '../../types';
 import { SlideLayout } from '../SlideLayout';
 
-export function CompositionSlide({ data }: { data: GitStoryData }) {
+export const CompositionSlide = memo(function CompositionSlide({ data }: { data: GitStoryData }) {
   const b = data.contributionBreakdown;
   const rows = [
-    { label: b.usesCalendarTotal ? 'All contributions' : 'Commits', value: b.commits, Icon: GitCommitHorizontal, color: '#3B82F6' },
-    { label: 'Pull requests', value: b.prs, Icon: GitPullRequest, color: '#8B5CF6' },
-    { label: 'Issues', value: b.issues, Icon: CircleDot, color: '#EAB308' },
-    { label: 'Reviews', value: b.reviews, Icon: MessageSquare, color: '#EC4899' },
+    ...(!b.usesCalendarTotal ? [{ label: 'Commits', value: b.commits, color: '#578ee5' }] : []),
+    { label: 'Pull requests', value: b.prs, color: '#ac90d2' },
+    { label: 'Issues', value: b.issues, color: '#d6ae62' },
+    { label: 'Reviews', value: b.reviews, color: '#cb859a' },
   ];
-  const largest = Math.max(1, ...rows.map(row => row.value));
-
+  const total = rows.reduce((sum,row) => sum + row.value, 0);
+  let offset = 0;
   return <SlideLayout gradientStart="#1e1b4b" gradientEnd="#312e81">
-    <section className="story-scene max-w-lg">
-      <p className="scene-label">Contribution breakdown</p>
-      <h1 className="scene-heading">How you built it.</h1>
-      <dl className="mt-5 sm:mt-8">
-        {rows.map(({ label, value, Icon, color }, i) => <div key={label} className="py-2 sm:py-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="flex items-center gap-2"><Icon size={17} style={{ color }} />{label}</dt>
-            <dd className="font-mono tabular-nums">{value.toLocaleString()}</dd>
-          </div>
-          <div className="theme-bg-secondary h-1 rounded-full mt-2 overflow-hidden">
-            <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: i * .09, duration: .55 }}
-              className="h-full origin-left rounded-full" style={{ backgroundColor: color, width: `${100 * value / largest}%` }} />
-          </div>
-        </div>)}
-      </dl>
+    <section className="story-scene mix-scene">
+      <h1 className="scene-heading text-center">How you built it.</h1>
+      <div className="mix-body">
+        <motion.div initial={{ opacity: 0, rotate: -12 }} animate={{ opacity: 1, rotate: 0 }} transition={{ duration: .85 }} className="mix-disc">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <circle cx="120" cy="120" r="94" fill="none" stroke="var(--bg-tertiary)" strokeWidth="31" />
+            {rows.map(row => {
+              const start = offset;
+              const length = total ? row.value / total * 100 : 0;
+              offset += length;
+              return length > 0 && <circle key={row.label} cx="120" cy="120" r="94" pathLength="100" fill="none" stroke={row.color}
+                strokeWidth="31" strokeDasharray={`${length} ${100-length}`} strokeDashoffset={-start} transform="rotate(-90 120 120)" />;
+            })}
+            {[82,86,90,94,98,102,106].map(r=><circle key={r} cx="120" cy="120" r={r} fill="none" stroke="var(--bg-primary)" strokeWidth=".8" opacity=".65" />)}
+          </svg>
+          <div className="disc-caption"><b>{total.toLocaleString()}</b><span>{b.usesCalendarTotal ? 'PRs, issues & reviews' : 'tracked actions'}</span></div>
+        </motion.div>
+        <dl className="mix-legend">{rows.map(row=><div key={row.label}><dt><i style={{ background:row.color }} />{row.label}</dt><dd>{row.value.toLocaleString()}</dd></div>)}</dl>
+      </div>
+      {b.usesCalendarTotal && <p className="theme-text-secondary text-sm text-center mt-3">{b.commits.toLocaleString()} calendar contributions overall</p>}
     </section>
   </SlideLayout>;
-}
+});

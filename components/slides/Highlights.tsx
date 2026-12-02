@@ -1,68 +1,66 @@
 'use client'
 
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { GitStoryData } from '../../types';
 import { SlideLayout } from '../SlideLayout';
-import { TextReveal } from '../TextReveal';
 
 const monthFormat = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+const weekdayFormat = new Intl.DateTimeFormat('en', { weekday:'long', timeZone:'UTC' });
 
-export function PeakMonthSlide({ data }: { data: GitStoryData }) {
+export const PeakMonthSlide = memo(function PeakMonthSlide({ data }: { data: GitStoryData }) {
   const totals = Array<number>(12).fill(0);
-  for (const day of data.velocityData) {
-    totals[new Date(day.isoDate).getUTCMonth()] += day.commits;
-  }
+  const counts = new Map(data.velocityData.map(day => [day.isoDate,day.commits]));
+  for (const day of data.velocityData) totals[new Date(day.isoDate).getUTCMonth()] += day.commits;
   const peak = Math.max(...totals);
-  const months = totals.map((_, i) => monthFormat.format(new Date(Date.UTC(data.year, i, 1))));
-  const leaders = months.filter((_, i) => totals[i] === peak);
+  const month = totals.indexOf(peak);
+  const first = new Date(Date.UTC(data.year,month,1));
+  const days = new Date(Date.UTC(data.year,month+1,0)).getUTCDate();
+  const tied = totals.filter(n=>n===peak).length;
+  return <SlideLayout gradientStart="#475569" gradientEnd="#171717">
+    <section className="story-scene month-scene">
+      <div><p className="scene-label">Your busiest month</p><h1 className="scene-heading">{peak ? monthFormat.format(first)+'.' : 'A quiet year.'}</h1>
+        <p className="month-tally">{peak.toLocaleString()} contributions{peak>0 && tied>1 ? ` · ${tied}-way tie` : ''}</p></div>
+      {peak>0 && <div className="month-proof" aria-label="Contributions by date">
+        {['S','M','T','W','T','F','S'].map((day,i)=><small key={i}>{day}</small>)}
+        {Array.from({length:days},(_,i)=>{
+          const date=new Date(Date.UTC(data.year,month,i+1)).toISOString().slice(0,10);
+          const count=counts.get(date) ?? 0;
+          return <span key={date} title={`${date} · ${count} contributions`} className={count ? 'worked' : ''}
+            style={{gridColumnStart:i===0 ? first.getUTCDay()+1 : undefined}}>{i+1}</span>;
+        })}
+      </div>}
+      {peak>0 && <p className="credit-meta month-key"><i/> Active day</p>}
+    </section>
+  </SlideLayout>;
+});
 
-  return (
-    <SlideLayout gradientStart="#475569" gradientEnd="#171717">
-      <div className="flex-1 flex flex-col justify-center w-full max-w-xl mx-auto">
-        <p className="theme-text-secondary font-mono uppercase tracking-widest mb-4">Your busiest month</p>
-        <TextReveal text={peak ? leaders[0] : 'A quiet year.'} className="theme-text font-serif italic text-6xl mb-3" />
-        <p className="theme-text-secondary text-lg">
-          {peak ? `${peak.toLocaleString()} contributions${leaders.length > 1 ? ` · tied across ${leaders.length} months` : ''}` : `No contributions recorded for ${data.year}.`}
-        </p>
-        <div className="grid grid-cols-12 gap-0.5 sm:gap-3 mt-10" role="img" aria-label={months.map((month, i) => `${month}: ${totals[i]}`).join(', ')}>
-          {months.map((month, i) => (
-            <div key={month} className="text-center min-w-0" title={`${month}: ${totals[i]}`}>
-              <div className="h-36 flex items-end border-b theme-border">
-                <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: i * .035 }}
-                  className={`origin-bottom w-full rounded-t-sm ${totals[i] === peak ? 'bg-current' : 'bg-neutral-500/60'}`}
-                  style={{ height: `${peak ? totals[i] / peak * 100 : 0}%` }} />
-              </div>
-              <span className="theme-text-secondary text-xs font-mono">{month.slice(0, 3)}</span>
-            </div>
-          ))}
+export const PeakDaySlide = memo(function PeakDaySlide({ data }: { data: GitStoryData }) {
+  const highest = data.velocityData.reduce((best, day) => Math.max(best, day.commits),0);
+  const leaders = highest ? data.velocityData.filter(day => day.commits===highest) : [];
+  const peak=leaders[0];
+  const date=peak && new Date(peak.isoDate);
+  const counts=new Map(data.velocityData.map(day=>[day.isoDate,day.commits]));
+  const n=date ? new Date(Date.UTC(data.year,date.getUTCMonth()+1,0)).getUTCDate() : 0;
+  return <SlideLayout gradientStart="#3B82F6" gradientEnd="#000000">
+    <section className="story-scene peak-scene">
+      <p className="scene-label">Your biggest day</p>
+      {date ? <>
+        <h1 className="peak-head">{monthFormat.format(date)} <em>{date.getUTCDate()}.</em></h1>
+        <p className="theme-text-secondary">{weekdayFormat.format(date)} · {data.year}</p>
+        <div className="peak-trace" role="img" aria-label={`${highest} contributions on ${peak.date}, the highest day of the year`}>
+          {Array.from({length:n},(_,i)=>{
+            const selected=i+1===date.getUTCDate();
+            const count=counts.get(peak.isoDate.slice(0,8)+String(i+1).padStart(2,'0')) ?? 0;
+            return <div key={i} className={selected ? 'trace-day trace-peak' : 'trace-day'} style={{height:`${100*count/highest}%`}}>
+              {selected && <span>{highest.toLocaleString()}</span>}
+            </div>;
+          })}
         </div>
-      </div>
-    </SlideLayout>
-  );
-}
-
-export function PeakDaySlide({ data }: { data: GitStoryData }) {
-  const highest = data.velocityData.reduce((best, day) => Math.max(best, day.commits), 0);
-  const leaders = highest ? data.velocityData.filter(day => day.commits === highest) : [];
-  const peak = leaders[0];
-
-  const date = peak ? new Date(peak.isoDate) : undefined;
-  const weekday = date?.toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' });
-  return (
-    <SlideLayout gradientStart="#3B82F6" gradientEnd="#000000">
-      <section className="story-scene max-w-xl text-center">
-        <p className="scene-label">Your biggest day</p>
-        {date ? <>
-          <motion.div initial={{ rotate: -4, y: 12, opacity: 0 }} animate={{ rotate: -2, y: 0, opacity: 1 }}
-            className="peak-calendar">
-            <p className="border-b theme-border py-2 font-mono tracking-widest text-sm uppercase">{monthFormat.format(date)} {data.year}</p>
-            <div className="font-serif text-[clamp(5rem,13dvh,9rem)] leading-none pt-2">{date.getUTCDate()}</div>
-            <p className="pb-3 theme-text-secondary">{weekday}</p>
-          </motion.div>
-          <h1 className="font-serif text-4xl sm:text-5xl">{highest.toLocaleString()} {highest === 1 ? 'contribution' : 'contributions'}.</h1>
-          {leaders.length > 1 && <p className="theme-text-secondary mt-2">{leaders.length} days shared this high.</p>}
-        </> : <h1 className="scene-heading">No activity recorded.</h1>}
-      </section>
-    </SlideLayout>
-  );
-}
+        <div className="trace-dates"><span>{monthFormat.format(date)} 1</span><span>{monthFormat.format(date)} {n}</span></div>
+        <p className="peak-note">{highest.toLocaleString()} {highest===1 ? 'contribution' : 'contributions'} in one day.</p>
+        {leaders.length>1 && <p className="theme-text-secondary text-sm">{leaders.length} dates shared this high.</p>}
+      </> : <h1 className="scene-heading">No activity recorded.</h1>}
+    </section>
+  </SlideLayout>;
+});

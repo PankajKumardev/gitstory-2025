@@ -1,25 +1,32 @@
 'use client'
 
+import { memo } from 'react';
 import { motion } from 'framer-motion';
-import { Star, Users, BookMarked } from 'lucide-react';
 import { GitStoryData } from '../../types';
 import { SlideLayout } from '../SlideLayout';
 
-export function CommunitySlide({ data }: { data: GitStoryData }) {
+export const CommunitySlide = memo(function CommunitySlide({ data }: { data: GitStoryData }) {
   const { followers, totalStars, publicRepos } = data.community;
+  const unit = Math.max(1, Math.ceil(totalStars / 400));
+  const marks = Math.ceil(totalStars / unit);
   return <SlideLayout gradientStart="#be123c" gradientEnd="#881337">
-    <section className="story-scene max-w-lg">
-      <p className="scene-label">Community · current totals</p>
-      <h1 className="scene-heading">The impact.</h1>
-      <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="impact-lead">
-        <div><p className="impact-number">{totalStars.toLocaleString()}</p><p className="theme-text-secondary">stars across your projects</p></div>
-        <div className="impact-star" aria-hidden="true"><Star size={42} strokeWidth={1.2} /></div>
-      </motion.div>
-      <dl className="grid grid-cols-2 gap-5 pt-4 border-t theme-border">
-        {[{ label: 'Followers', value: followers, Icon: Users }, { label: 'Repositories', value: publicRepos, Icon: BookMarked }].map(({ label, value, Icon }) =>
-          <div key={label}><dt className="flex items-center gap-2 theme-text-secondary text-sm"><Icon size={15} />{label}</dt>
-            <dd className="font-serif text-4xl mt-1">{value.toLocaleString()}</dd></div>)}
-      </dl>
+    <section className="story-scene impact-sky">
+      <p className="scene-label">The impact.</p>
+      <div className="star-exposure">
+        <svg viewBox="0 0 480 222" aria-hidden="true">
+          {Array.from({length:marks},(_,i)=>{
+            const angle = i * 2.39996;
+            const radius = 16 + Math.sqrt((i+.5)/marks)*245;
+            const tail = angle + .04 + (i%13) * .006;
+            const x = 240+radius*Math.cos(angle), y=245+radius*Math.sin(angle);
+            return <path key={i} d={`M${x} ${y} A${radius} ${radius} 0 0 1 ${240+radius*Math.cos(tail)} ${245+radius*Math.sin(tail)}`}
+              fill="none" stroke={i%5 ? 'currentColor' : '#ddaf5c'} opacity={.27+(i%9)/15} strokeWidth={i%7 ? 1 : 1.8}/>;
+          })}
+        </svg>
+        <div className="star-total"><motion.h1 initial={{opacity:0,y:8}} animate={{opacity:1,y:0}}>{totalStars.toLocaleString()}</motion.h1><p>stars across your projects</p></div>
+      </div>
+      <dl className="impact-pair"><div><dd>{followers.toLocaleString()}</dd><dt>Followers</dt></div><div><dd>{publicRepos.toLocaleString()}</dd><dt>Repositories</dt></div></dl>
+      <p className="credit-meta mt-5">Current community totals</p>
     </section>
   </SlideLayout>;
-}
+});
