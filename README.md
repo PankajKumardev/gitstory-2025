@@ -189,6 +189,10 @@ GITLAB_CLIENT_ID=your-gitlab-client-id
 GITLAB_CLIENT_SECRET=your-gitlab-client-secret
 ```
 
+### Optional search counts
+
+Set the server-side `MONGODB_URI` in `.env.local` or Vercel Environment Variables, then redeploy. Include the database name in the URI. The `gitstory_searches` collection counts submitted usernames per provider and stores their first and latest search times. GitHub demo playback is excluded. The story loads independently of the analytics request.
+
 ### OAuth Callback URLs
 | Provider | Callback URL |
 |----------|-------------|
