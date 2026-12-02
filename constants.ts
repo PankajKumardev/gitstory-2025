@@ -32,6 +32,7 @@ const generateYearlyData = () => {
     }
 
     data.push({
+      isoDate: currentDate.toISOString().slice(0, 10),
       date: currentDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
       commits: commitCount,
     });

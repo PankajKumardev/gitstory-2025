@@ -43,7 +43,7 @@ export interface GitStoryData {
   topLanguages: Language[];
   topRepo: Repository;
   topRepos: Repository[]; // Top 5 repos of the year
-  velocityData: { date: string; commits: number }[]; // For chart
+  velocityData: { isoDate: string; date: string; commits: number }[]; // For chart
   weekdayStats: number[]; // Array of 7 numbers (Sun-Sat)
   productivity: ProductivityData;
   archetype: string; // The calculated persona (e.g., "The Architect")
@@ -52,15 +52,17 @@ export interface GitStoryData {
 }
 
 export enum SlideType {
-  TITLE = 0,
-  VELOCITY = 1,
-  GRID = 2,
-  COMPOSITION = 3,
-  ROUTINE = 4,
-  PRODUCTIVITY = 5,
-  COMMUNITY = 6,
-  LANGUAGES = 7,
-  TOP_REPOS = 8, // New slide for top 5 repos
-  REPO = 9,
-  POSTER = 10,
+  TITLE,
+  VELOCITY,
+  GRID,
+  PEAK_MONTH,
+  PEAK_DAY,
+  COMPOSITION,
+  ROUTINE,
+  PRODUCTIVITY,
+  COMMUNITY,
+  LANGUAGES,
+  TOP_REPOS,
+  REPO,
+  POSTER,
 }

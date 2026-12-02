@@ -52,7 +52,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     // --- Process Data ---
 
     // A. Process events for contributions
-    const velocityData: { date: string; commits: number }[] = [];
+    const velocityData: GitStoryData["velocityData"] = [];
     let totalCommits = 0;
     const weekdayStats = [0, 0, 0, 0, 0, 0, 0];
     const hourCounts: Record<number, number> = {};
@@ -90,6 +90,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     Object.keys(dateCommits).sort().forEach(date => {
       const dateObj = new Date(date);
       velocityData.push({
+        isoDate: date,
         date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
         commits: dateCommits[date]
       });

@@ -6,6 +6,7 @@ import { GitStoryData, SlideType } from '../types';
 import { SLIDE_DURATION_MS } from '../constants';
 import { TitleSlide } from './slides/TitleSlide';
 import { VelocitySlide } from './slides/VelocitySlide';
+import { PeakMonthSlide, PeakDaySlide } from './slides/Highlights';
 import { GridSlide } from './slides/GridSlide';
 import { CompositionSlide } from './slides/CompositionSlide';
 import { RoutineSlide } from './slides/RoutineSlide';
@@ -28,7 +29,8 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   const isDark = theme === 'dark';
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const totalSlides = 11;
+  const [isHolding, setIsHolding] = useState(false);
+  const totalSlides = SlideType.POSTER + 1;
   const progressIntervalRef = useRef<number | null>(null);
   const [progress, setProgress] = useState(0);
   
@@ -51,7 +53,7 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   }, [currentSlide]);
 
   useEffect(() => {
-    if (isPaused || isLastSlide) return;
+    if (isPaused || isHolding || isLastSlide) return;
 
     const startTime = Date.now();
     const startProgress = progress;
@@ -74,7 +76,7 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
     return () => {
       if (progressIntervalRef.current) cancelAnimationFrame(progressIntervalRef.current);
     };
-  }, [currentSlide, isPaused, handleNext, isLastSlide]);
+  }, [currentSlide, isPaused, isHolding, handleNext, isLastSlide]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -106,41 +108,25 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleNext, handlePrev, onComplete, isLastSlide]);
 
-  const touchStartX = useRef(0);
-  const longPressTimer = useRef<number | null>(null);
+  const press = useRef<{ x: number; time: number } | null>(null);
+
+  const cancelPress = () => {
+    press.current = null;
+    setIsHolding(false);
+  };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('button, a, input')) return;
-
-    touchStartX.current = e.clientX;
-    
-    if (!isLastSlide) {
-      setIsPaused(true);
-    }
-    
-    longPressTimer.current = window.setTimeout(() => {
-    }, 200);
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button, a, input')) return;
+    press.current = { x: e.clientX, time: performance.now() };
+    setIsHolding(true);
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (longPressTimer.current) clearTimeout(longPressTimer.current);
-    
-    if (!isLastSlide) {
-      setIsPaused(false);
-    }
-
-    if ((e.target as HTMLElement).closest('button, a, input')) return;
-
-    const diff = e.clientX - touchStartX.current;
-    
-    if (Math.abs(diff) < 10) {
-      const screenWidth = window.innerWidth;
-      if (e.clientX < screenWidth / 3) {
-        handlePrev();
-      } else {
-        handleNext();
-      }
-    }
+    const start = press.current;
+    cancelPress();
+    if (!start || performance.now() - start.time >= 250 || Math.abs(e.clientX - start.x) >= 10) return;
+    if (e.clientX < window.innerWidth / 3) handlePrev();
+    else handleNext();
   };
 
   const renderSlide = () => {
@@ -148,6 +134,8 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
       case SlideType.TITLE: return <TitleSlide data={data} />;
       case SlideType.VELOCITY: return <VelocitySlide data={data} />;
       case SlideType.GRID: return <GridSlide data={data} />;
+      case SlideType.PEAK_MONTH: return <PeakMonthSlide data={data} />;
+      case SlideType.PEAK_DAY: return <PeakDaySlide data={data} />;
       case SlideType.COMPOSITION: return <CompositionSlide data={data} />;
       case SlideType.ROUTINE: return <RoutineSlide data={data} />;
       case SlideType.PRODUCTIVITY: return <ProductivitySlide data={data} />;
@@ -165,7 +153,8 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
       className={`fixed inset-0 w-full h-[100dvh] select-none cursor-pointer transition-colors ${isDark ? 'bg-black' : 'bg-white'}`}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      onPointerLeave={() => !isLastSlide && setIsPaused(false)}
+      onPointerLeave={cancelPress}
+      onPointerCancel={cancelPress}
     >
       <div className="absolute top-4 left-2 right-2 flex gap-1 z-50">
         {Array.from({ length: totalSlides }).map((_, idx) => (
