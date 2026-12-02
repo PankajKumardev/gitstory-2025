@@ -84,17 +84,30 @@ export default function Home() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!username) return
+    const searchedUsername = username.trim()
+    if (!searchedUsername || isLoading) return
 
     setIsLoading(true)
     setError(null)
+    const provider = session?.provider === 'gitlab' && session.accessToken ? 'gitlab' : 'github'
+    if (provider !== 'github' || searchedUsername.toLowerCase() !== 'demo') {
+      // Analytics runs independently so a slow or unavailable database never holds up playback.
+      void fetch('/api/searches', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: searchedUsername, provider }),
+        credentials: 'omit',
+        keepalive: true,
+      }).catch(() => {})
+    }
+
     try {
       let data: GitStoryData
       
       if (session?.provider === 'gitlab' && session?.accessToken) {
-        data = await fetchGitLabUserStory(username.trim(), session.accessToken)
+        data = await fetchGitLabUserStory(searchedUsername, session.accessToken)
       } else {
-        data = await fetchUserStory(username.trim(), effectiveToken || undefined)
+        data = await fetchUserStory(searchedUsername, effectiveToken || undefined)
       }
       
       setStoryData(data)
