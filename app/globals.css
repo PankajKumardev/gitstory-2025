@@ -310,3 +310,82 @@ body {
   from { opacity:0; transform:translate(-50%,.4rem); }
   to { opacity:1; transform:translate(-50%,0); }
 }
+
+.chapter-nav {
+  position:absolute; z-index:52; inset:max(.18rem,env(safe-area-inset-top)) .5rem auto;
+  display:flex; gap:clamp(2px,.35vw,6px);
+}
+.chapter-jump { position:relative; display:grid; align-items:center; flex:1; min-width:0; height:24px; cursor:pointer; }
+.chapter-track { display:block; width:100%; height:3px; overflow:hidden; background:var(--bg-tertiary); border-radius:4px; }
+.chapter-fill { display:block; width:100%; height:100%; background:var(--text-primary); transform-origin:left; }
+.chapter-tooltip { position:absolute; pointer-events:none; top:100%; left:50%; transform:translate(-50%,3px); padding:.3rem .55rem; border:1px solid var(--border-color); background:var(--bg-primary); color:var(--text-primary); border-radius:3px; font:.68rem var(--font-mono); white-space:nowrap; opacity:0; }
+.chapter-jump:nth-child(-n+2) .chapter-tooltip { left:0; transform:none; }
+.chapter-jump:nth-last-child(-n+2) .chapter-tooltip { left:auto; right:0; transform:none; }
+.chapter-jump:focus-visible .chapter-tooltip { opacity:1; }
+[data-playback] :is(button,a,input):focus-visible { outline:2px solid #578bd9; outline-offset:3px; }
+@media (hover:hover) {
+  .chapter-jump:hover .chapter-tooltip { opacity:1; }
+  .chapter-jump:hover .chapter-track { height:5px; }
+  .credit-entry:hover .repo-art { transform:scale(1.06); }
+  .jacket-footer a:hover, .poster-switch button:hover { color:var(--text-primary); text-decoration:underline; text-underline-offset:.28em; }
+}
+.credit-entry:focus-visible .credit-name { text-decoration:underline; }
+
+.zone-scene { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(1.5rem,6vw,5rem); max-width:49rem; }
+.zone-dial { color:var(--text-primary); width:100%; }
+.zone-dial svg { display:block; width:100%; overflow:visible; }
+.dial-rim, .dial-orbit { fill:none; stroke:var(--text-secondary); stroke-width:.6; }
+.dial-orbit { stroke-dasharray:1 5; }
+.dial-tick { stroke:currentColor; }
+.dial-label { fill:var(--text-secondary); font:8px var(--font-mono); text-anchor:middle; }
+.zone-hand { fill:#578bd9; stroke:#578bd9; stroke-width:1.75; transform-origin:120px 120px; }
+.dial-tick.selected { stroke:#578bd9; stroke-width:3.5; }
+.zone-details { min-width:0; }
+.zone-details .scene-heading { white-space:nowrap; font-size:clamp(2.5rem,6vw,4.7rem); }
+.zone-readout { font:.75rem/1.65 var(--font-mono); color:var(--text-secondary); margin-top:.5rem; }
+.hour-scrubber { max-width:19rem; margin:1.45rem 0; }
+.hour-scrubber label,.hour-axis { font:.67rem/1.4 var(--font-mono); color:var(--text-secondary); }
+.hour-scrubber input { display:block; width:100%; height:26px; margin:.12rem 0; accent-color:#578bd9; cursor:ew-resize; }
+.hour-axis { display:flex; justify-content:space-between; }
+.zone-persona { border-top:1px solid var(--border-color); padding-top:1rem; margin-top:1rem; }
+.zone-persona .scene-label { font-size:.65rem; margin-bottom:.1rem; }
+.zone-persona p:last-child { font:italic clamp(1.5rem,3.6vw,2.3rem)/1.2 var(--font-serif); }
+@media(max-width:650px) {
+  .zone-scene { display:flex; flex-direction:column; gap:clamp(.55rem,2.5dvh,1.5rem); text-align:center; }
+  .zone-dial { width:min(65vw,31dvh,16rem); }
+  .zone-details { width:min(100%,21rem); }
+  .zone-details .scene-heading { font-size:clamp(2.7rem,11vw,3.8rem); }
+  .hour-scrubber { margin:clamp(.45rem,1.7dvh,1rem) auto; }
+  .zone-persona { margin:.55rem 0 0; padding-top:.7rem; }
+}
+@keyframes dial-settle { from { transform:rotate(-65deg); opacity:0; } to { transform:rotate(0); opacity:1; } }
+@media(prefers-reduced-motion:no-preference) {
+  .zone-hand { animation:dial-settle 1s cubic-bezier(.16,.78,.27,1) backwards; }
+  .zone-details { animation:story-rise .65s .14s backwards; }
+  .credit-entry .repo-art { transition:transform .22s ease-out; }
+}
+
+/* The photographic negative becomes a silver print in daylight. */
+.final-print { --print-paper:#090b0d; --print-ink:#fafafa; --print-sub:#cad0d8; --print-line:#75808c; --print-accent:#8db3f5;
+  background:var(--print-paper); color:var(--print-ink); border-color:var(--print-line); }
+.light .final-print { --print-paper:#f3f1ec; --print-ink:#15181c; --print-sub:#37414e; --print-line:#7a838d; --print-accent:#24589a; }
+.light .print-image { filter:grayscale(1) invert(1); }
+.final-print::before { background:linear-gradient(0deg,var(--print-paper) 12%,color-mix(in srgb,var(--print-paper) 94%,transparent) 30%,transparent 63%),linear-gradient(180deg,color-mix(in srgb,var(--print-paper) 80%,transparent),transparent 23%); }
+.print-top { color:var(--print-ink); }
+.print-top .print-year { text-align:right; font:.55rem/1.2 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
+.print-year b { display:block; font:italic 1.4rem/1 var(--font-serif); letter-spacing:0; }
+.print-main { margin-bottom:.55rem; }
+.print-credit,.print-bottom dt,.print-bottom p span { color:var(--print-sub); }
+.print-main em { color:var(--print-accent); }
+.print-bottom { border-color:var(--print-line); }
+.print-bottom .print-project { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem; border-color:var(--print-line); }
+.print-project strong { min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:550; }
+.print-timeline { display:flex; align-items:flex-end; gap:.45rem; margin-top:.5rem; }
+.print-timeline span { font:.52rem/1 var(--font-mono); letter-spacing:.07em; color:var(--print-sub); }
+.print-timeline svg { flex:1; width:0; height:.85rem; fill:var(--print-line); }
+.zone-dial[data-story-inspect] { cursor:crosshair; touch-action:pan-y; }
+.hour-scrubber input { appearance:none; background:transparent; }
+.hour-scrubber input::-webkit-slider-runnable-track { height:1px; background:var(--text-secondary); }
+.hour-scrubber input::-moz-range-track { height:1px; background:var(--text-secondary); }
+.hour-scrubber input::-webkit-slider-thumb { appearance:none; width:12px; height:12px; margin-top:-5.5px; border-radius:50%; background:var(--text-primary); border:2px solid var(--bg-primary); box-shadow:0 0 0 1px var(--text-secondary); }
+.hour-scrubber input::-moz-range-thumb { width:9px; height:9px; border-radius:50%; background:var(--text-primary); border:2px solid var(--bg-primary); box-shadow:0 0 0 1px var(--text-secondary); }

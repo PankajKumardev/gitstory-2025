@@ -37,13 +37,23 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const [isDownloading, setIsDownloading] = useState(false);
-  const [hasDownloaded, setHasDownloaded] = useState(false);
+  const [savedVariant, setSavedVariant] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [edition, setEdition] = useState<'classic' | 'cut'>('cut');
   const posterRef = useRef<HTMLDivElement>(null);
+  const variant = `${edition}-${theme}`;
+  const hasDownloaded = savedVariant === variant;
   
+  const weeklyTotals = Array<number>(53).fill(0);
+  const yearStart = Date.UTC(data.year, 0, 1);
+  for (const day of data.velocityData) {
+    const week = Math.floor((Date.parse(day.isoDate) - yearStart) / (7 * 86400000));
+    if (week >= 0 && week < weeklyTotals.length) weeklyTotals[week] += day.commits;
+  }
+  const busiestWeek = Math.max(1, ...weeklyTotals);
+
   const shareText = `My GitStory Wrapped ${data.year}:\n\n${data.totalCommits} contributions\n${data.topLanguages[0]?.name || 'Code'} mastery\n${data.community.totalStars} total stars\n\nCheck out your GitStory too!`;
   const shareUrl = 'https://gitstory.pankajk.tech/';
 
@@ -100,45 +110,34 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const generateImage = async (skipFonts = false): Promise<void> => {
-    if (!posterRef.current) return;
-
-    try {
-      const dataUrl = await toPng(posterRef.current, {
-        cacheBust: true,
-        pixelRatio: 2,
-        quality: 0.95,
-        skipFonts: skipFonts,
-        filter: (node) => {
-          const tagName = (node as HTMLElement).tagName;
-          return tagName !== 'LINK' && tagName !== 'SCRIPT';
-        }
-      });
-
-      const link = document.createElement('a');
-      link.download = `gitstory-${data.username}-${data.year}${edition === 'cut' ? '-cut' : ''}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch (err) {
-      if (!skipFonts) {
-        throw err;
-      }
-      throw new Error('Image generation failed');
-    }
+  const generateImage = async () => {
+    const poster = posterRef.current;
+    if (!poster) throw new Error('Poster unavailable');
+    await document.fonts.ready;
+    const dataUrl = await toPng(poster, {
+      pixelRatio: 1,
+      canvasWidth: 1080,
+      canvasHeight: edition === 'cut' ? 1350 : Math.round(1080 * poster.offsetHeight / poster.offsetWidth),
+      style: { transform: 'none', opacity: '1', boxShadow: 'none' },
+    });
+    const link = document.createElement('a');
+    link.download = `gitstory-${data.username}-${data.year}-${edition}-${theme}.png`;
+    link.href = dataUrl;
+    link.click();
   };
 
   const handleDownload = async (e: React.MouseEvent | React.PointerEvent) => {
     e.stopPropagation();
     
-    if (hasDownloaded || isDownloading) return;
+    if (isDownloading) return;
 
     setIsDownloading(true);
+    setSavedVariant(null);
     setError(null);
     
     try {
-      await generateImage(false);
-      setHasDownloaded(true);
-      setTimeout(() => setHasDownloaded(false), 3000);
+      await generateImage();
+      setSavedVariant(variant);
     } catch (err) {
       console.error("Failed to generate poster image:", err);
       setError("Failed to save. Try screenshotting!");
@@ -155,7 +154,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
           <div key="cut" className="poster-entrance">
           <div ref={posterRef} className="final-print">
             <img className="print-image" src="/film-negative.webp" alt="" />
-            <div className="print-top"><span>GitStory</span><span>{data.year}</span></div>
+            <div className="print-top"><span>GitStory</span><span className="print-year">Year in code <b>{data.year}</b></span></div>
             <div className="print-main">
               <p className="print-credit">Starring @{data.username}</p>
               <h1>{data.archetype.replace(/^The /, '')}<em>.</em></h1>
@@ -164,7 +163,17 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
               <dl><div><dt>Contributions</dt><dd>{data.totalCommits.toLocaleString()}</dd></div>
                 <div><dt>Longest streak</dt><dd>{data.longestStreak}d</dd></div>
                 <div><dt>Top language</dt><dd>{data.topLanguages[0]?.name || '—'}</dd></div></dl>
-              <p><span>Featured project</span> {data.topRepo.name}</p>
+              {data.topRepo.url && <p className="print-project"><span>Featured project</span><strong>{data.topRepo.name}</strong></p>}
+              {data.velocityData.length > 0 && <div className="print-timeline">
+                <span>JAN</span>
+                <svg viewBox={`0 0 ${weeklyTotals.length * 4} 15`} preserveAspectRatio="none" role="img" aria-label="Weekly contributions across the year">
+                  {weeklyTotals.map((total, week) => {
+                    const height = 1 + 14 * total / busiestWeek;
+                    return <rect key={week} x={week * 4} y={15 - height} width="2.5" height={height} />;
+                  })}
+                </svg>
+                <span>DEC</span>
+              </div>}
             </div>
           </div>
           </div>
@@ -260,7 +269,7 @@ export const PosterSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
             ) : (
               <>
                 <Download size={18} />
-                Save
+                Save poster
               </>
             )}
           </button>

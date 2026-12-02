@@ -115,12 +115,12 @@ Experience your year through **13 cinematic slides**:
 | 5 | **Biggest Day** | The date with the most recorded contributions |
 | 6 | **Composition** | Breakdown: Commits vs PRs vs Issues vs Reviews |
 | 7 | **Routine** | Your busiest day of the week |
-| 8 | **Productivity** | Peak coding hours & time-of-day persona |
+| 8 | **Productivity** | Interactive 24-hour dial showing sampled events in local time and your developer archetype |
 | 9 | **Community** | Followers, stars, and repo count |
 | 10 | **Languages** | Top 3 programming languages |
 | 11 | **Top 5 Repos** | Your best repositories ranked by score |
 | 12 | **Top Repo** | Spotlight on your #1 repository |
-| 13 | **Poster** | Downloadable Classic and 2026 Cut posters with sharing |
+| 13 | **Poster** | Classic and 2026 Cut posters in light or dark. The 2026 Cut saves as a 1080 × 1350 PNG |
 
 ---
 

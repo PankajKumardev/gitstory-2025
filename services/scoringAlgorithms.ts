@@ -149,7 +149,7 @@ export function calculateRepoScore(repo: any): number {
   return score;
 }
 
-import { ContributionBreakdown, CommunityStats } from '../types';
+import { ContributionBreakdown, CommunityStats, ProductivityData } from '../types';
 
 export function calculateArchetype(
   breakdown: ContributionBreakdown,
@@ -181,10 +181,7 @@ export function calculateArchetype(
   return "The Tinkerer";
 }
 
-export function calculateProductivity(hourCounts: Record<number, number>): {
-  timeOfDay: string;
-  peakHour: number;
-} {
+export function calculateProductivity(hourCounts: Record<number, number>): ProductivityData {
   let peakHour = 14; 
   let maxCount = 0;
   
@@ -206,5 +203,6 @@ export function calculateProductivity(hourCounts: Record<number, number>): {
     timeOfDay = "Late Night";
   }
   
-  return { timeOfDay, peakHour };
+  const hourlyEvents = Array.from({ length: 24 }, (_, hour) => hourCounts[hour] ?? 0);
+  return { timeOfDay, peakHour, hourlyEvents };
 }

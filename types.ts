@@ -15,6 +15,7 @@ export interface Repository {
 }
 
 export interface ProductivityData {
+  hourlyEvents?: number[];
   timeOfDay: string; // "Morning", "Afternoon", "Evening", "Late Night"
   peakHour: number; // 0-23
 }

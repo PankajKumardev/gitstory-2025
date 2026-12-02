@@ -21,7 +21,7 @@ export function RepoSlide({ data }: { data: GitStoryData }) {
           {repo.url && <>
             <p className="jacket-desc">{repo.description}</p>
             <div className="jacket-footer"><span>{repo.language}</span><span><Star size={13}/>{repo.stars.toLocaleString()}</span>
-              <a href={repo.url} target="_blank" rel="noopener noreferrer" aria-label="View repository">View <ExternalLink size={13} /></a>
+              <a href={repo.url} target="_blank" rel="noopener noreferrer" data-story-inspect aria-label="View repository">View <ExternalLink size={13} /></a>
             </div>
           </>}
         </div>

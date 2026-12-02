@@ -129,6 +129,7 @@ export const MOCK_DATA: GitStoryData = {
   productivity: {
     timeOfDay: "Late Night",
     peakHour: 23,
+    hourlyEvents: [16, 9, 5, 2, 0, 0, 1, 2, 3, 6, 8, 7, 4, 3, 6, 8, 5, 4, 7, 12, 16, 21, 26, 32],
   },
   archetype: "The Grid Painter",
   contributionBreakdown: {

@@ -19,6 +19,12 @@ import { PosterSlide } from './slides/PosterSlide';
 import { X, Sun, Moon, Play, Pause } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 
+const chapterNames = [
+  'Opening titles', 'Your rhythm', 'Contribution grid', 'Busiest month', 'Biggest day',
+  'How you built it', 'Busiest weekday', 'The Zone', 'The impact', 'Languages',
+  'Top projects', 'Featured project', 'Your poster',
+];
+
 interface StoryContainerProps {
   data: GitStoryData;
   onComplete: () => void;
@@ -31,10 +37,17 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   const [isPaused, setIsPaused] = useState(false);
   const [isHolding, setIsHolding] = useState(false);
   const totalSlides = SlideType.POSTER + 1;
-  const activeFill = useRef<HTMLDivElement>(null);
+  const activeFill = useRef<HTMLSpanElement>(null);
   const clock = useRef<Animation | null>(null);
   const [hidden, setHidden] = useState(() => document.hidden);
-  const stopped = isPaused || isHolding || hidden;
+  const [inspecting, setInspecting] = useState(false);
+  const [focusedDetail, setFocusedDetail] = useState(false);
+  const stopped = isPaused || isHolding || hidden || inspecting || focusedDetail;
+
+  useLayoutEffect(() => {
+    setInspecting(false);
+    setFocusedDetail(false);
+  }, [currentSlide]);
   const isLastSlide = currentSlide === SlideType.POSTER;
 
   const handleNext = useCallback(() => {
@@ -84,6 +97,10 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && (e.target as HTMLElement).closest('input, select, textarea')) {
+        if ((e.target as HTMLElement).closest('[data-story-inspect]')) setFocusedDetail(true);
+        return;
+      }
       if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).closest('button, a')) return;
       switch (e.key) {
         case 'ArrowRight':
@@ -121,7 +138,13 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('button, a, input')) return;
+    if (e.button !== 0) return;
+    const target = e.target as Element;
+    if (target.closest('[data-story-inspect]')) {
+      setIsHolding(true);
+      return;
+    }
+    if (target.closest('button, a, input')) return;
     press.current = { x: e.clientX, time: performance.now() };
     setIsHolding(true);
   };
@@ -157,23 +180,26 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
     <div 
       className={`fixed inset-0 w-full h-[100dvh] select-none cursor-pointer transition-colors ${isDark ? 'bg-black' : 'bg-white'}`}
       data-playback={stopped ? 'paused' : 'playing'}
+      onPointerMove={e => {
+        if (e.pointerType === 'mouse') setInspecting(Boolean((e.target as Element).closest('[data-story-inspect]')));
+      }}
+      onFocusCapture={e => setFocusedDetail(Boolean(e.target.closest('[data-story-inspect]') && e.target.matches(':focus-visible')))}
+      onBlurCapture={() => setFocusedDetail(false)}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      onPointerLeave={cancelPress}
+      onPointerLeave={() => { cancelPress(); setInspecting(false); }}
       onPointerCancel={cancelPress}
     >
-      <div className="absolute top-4 left-2 right-2 flex gap-1 z-50">
-        {Array.from({ length: totalSlides }).map((_, idx) => (
-          <div key={idx} aria-current={idx === currentSlide ? 'step' : undefined}
-            aria-label={`Slide ${idx + 1} of ${totalSlides}`} className={`h-1 flex-1 rounded-full overflow-hidden ${isDark ? 'bg-neutral-800' : 'bg-neutral-300'}`}>
-            <div
-              ref={idx === currentSlide ? activeFill : undefined}
-              className={`h-full origin-left ${isDark ? 'bg-white' : 'bg-neutral-800'}`}
-              style={{ transform: idx < currentSlide || (idx === currentSlide && isLastSlide) ? 'scaleX(1)' : 'scaleX(0)' }}
-            />
-          </div>
+      <nav className="chapter-nav" aria-label="Story chapters">
+        {chapterNames.map((title, idx) => (
+          <button key={title} type="button" className="chapter-jump" aria-current={idx === currentSlide ? 'step' : undefined}
+            aria-label={`Slide ${idx + 1} of ${totalSlides}: ${title}`} onClick={() => setCurrentSlide(idx)}>
+            <span className="chapter-track"><span ref={idx === currentSlide ? activeFill : undefined}
+              className="chapter-fill" style={{ transform: idx < currentSlide || (idx === currentSlide && isLastSlide) ? 'scaleX(1)' : 'scaleX(0)' }} /></span>
+            <span className="chapter-tooltip" aria-hidden="true">{title}</span>
+          </button>
         ))}
-      </div>
+      </nav>
 
       <div className="absolute top-8 right-4 z-50 flex items-center gap-1">
         {!isLastSlide && (
