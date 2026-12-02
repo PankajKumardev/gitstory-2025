@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎬 GitStory 2025
+# 🎬 GitStory 2026
 
 ### *Your Year in Code — Cinematic Wrapped*
 
@@ -38,7 +38,7 @@
 | 🌓 **Dark/Light Theme** | Toggle between themes on main page and slides |
 | 🧬 **Smart Archetypes** | AI-determined coding personas: *Night Owl*, *Weekend Warrior*, *Grid Painter*, and more |
 | 📈 **Velocity Charts** | Animated contribution charts powered by Recharts |
-| 🗓️ **Contribution Grid** | Visual heatmap of your 2025 coding activity |
+| 🗓️ **Contribution Grid** | Visual heatmap of your 2026 coding activity |
 | 🏆 **Top 5 Repositories** | Showcase your best projects with smart ranking |
 | 🎨 **Language Breakdown** | Beautiful visualization of your tech stack (55+ languages!) |
 | 📱 **Mobile-First** | Touch gestures: tap left/right to navigate, hold to pause |
@@ -90,13 +90,13 @@
 ### Smart Repository Scoring
 Projects are now ranked using **12 factors** instead of just stars:
 - ⭐ Stars & Forks (logarithmic scale)
-- 📅 Recent activity in 2025 (time-decay bonus)
+- 📅 Recent activity in 2026 (time-decay bonus)
 - ✨ Original work (not forks)
 - 📝 Description & Topics
 - 💻 Primary language
 - 📦 Repository size
 - 🐛 Open issues (activity indicator)
-- 🆕 Created in 2025 bonus
+- 🆕 Created in 2026 bonus
 - 👀 Watchers
 - 📦 Archived penalty
 
@@ -339,6 +339,6 @@ Copyright © 2024-2025 [Pankaj Kumar](https://github.com/PankajKumardev)
 
 *Star ⭐ this repo if you found it useful!*
 
-[🌐 Try GitStory 2025](https://gitstory.pankajk.tech/) | [🐦 Twitter](https://twitter.com/pankajkumar_dev)
+[🌐 Try GitStory 2026](https://gitstory.pankajk.tech/) | [🐦 Twitter](https://twitter.com/pankajkumar_dev)
 
 </div>

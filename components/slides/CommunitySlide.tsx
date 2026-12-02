@@ -36,7 +36,7 @@ export const CommunitySlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                     <Users size={48} className="text-rose-400" />
                     <span className="text-7xl font-serif italic font-bold">{community.followers.toLocaleString()}</span>
                 </div>
-                <span className={`font-mono tracking-widest uppercase text-sm ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>Followers inspired</span>
+                <span className={`font-mono tracking-widest uppercase text-sm ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>Current followers</span>
             </motion.div>
 
             <motion.div 
@@ -49,7 +49,7 @@ export const CommunitySlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                     <Star size={48} className="text-yellow-400" />
                     <span className="text-7xl font-serif italic font-bold">{community.totalStars.toLocaleString()}</span>
                 </div>
-                <span className={`font-mono tracking-widest uppercase text-sm ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>Stars Earned</span>
+                <span className={`font-mono tracking-widest uppercase text-sm ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>Total stars</span>
             </motion.div>
 
         </div>

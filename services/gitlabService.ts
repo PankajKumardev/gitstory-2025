@@ -1,3 +1,4 @@
+import { STORY_YEAR, START_DATE, isInStoryYear } from "../lib/storyYear";
 import { GitStoryData, Language, Repository, ContributionBreakdown, CommunityStats } from "../types";
 import { 
   calculateLanguageScores, 
@@ -34,9 +35,9 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
       // User's projects (repositories)
       fetch(`${GITLAB_API_BASE}/users/${user.id}/projects?per_page=100&order_by=last_activity_at`, { headers }),
       // User's events - Pages 1-3
-      fetch(`${GITLAB_API_BASE}/users/${user.id}/events?per_page=100&after=2025-01-01&page=1`, { headers }),
-      fetch(`${GITLAB_API_BASE}/users/${user.id}/events?per_page=100&after=2025-01-01&page=2`, { headers }),
-      fetch(`${GITLAB_API_BASE}/users/${user.id}/events?per_page=100&after=2025-01-01&page=3`, { headers }),
+      fetch(`${GITLAB_API_BASE}/users/${user.id}/events?per_page=100&after=${START_DATE}&before=${STORY_YEAR + 1}-01-01&page=1`, { headers }),
+      fetch(`${GITLAB_API_BASE}/users/${user.id}/events?per_page=100&after=${START_DATE}&before=${STORY_YEAR + 1}-01-01&page=2`, { headers }),
+      fetch(`${GITLAB_API_BASE}/users/${user.id}/events?per_page=100&after=${START_DATE}&before=${STORY_YEAR + 1}-01-01&page=3`, { headers }),
     ]);
 
     const projects = projectsRes.ok ? await projectsRes.json() : [];
@@ -45,7 +46,8 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     const e1 = eventsRes1.ok ? await eventsRes1.json() : [];
     const e2 = eventsRes2.ok ? await eventsRes2.json() : [];
     const e3 = eventsRes3.ok ? await eventsRes3.json() : [];
-    const events = [...(Array.isArray(e1) ? e1 : []), ...(Array.isArray(e2) ? e2 : []), ...(Array.isArray(e3) ? e3 : [])];
+    const events = [...(Array.isArray(e1) ? e1 : []), ...(Array.isArray(e2) ? e2 : []), ...(Array.isArray(e3) ? e3 : [])]
+      .filter(e => isInStoryYear(e.created_at));
 
     // --- Process Data ---
 
@@ -88,7 +90,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     Object.keys(dateCommits).sort().forEach(date => {
       const dateObj = new Date(date);
       velocityData.push({
-        date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
         commits: dateCommits[date]
       });
     });
@@ -142,6 +144,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     if (Array.isArray(repoLikeProjects)) {
       repoLikeProjects.forEach((project: any) => {
         totalStars += project.stargazers_count;
+        if (!isInStoryYear(project.last_activity_at)) return;
         const projectScore = calculateRepoScore(project);
         projectScores.push({ project, score: projectScore });
       });
@@ -151,7 +154,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     bestProject = projectScores[0]?.project || null;
 
     // Calculate language scores
-    const langScoreMap = calculateLanguageScores(repoLikeProjects);
+    const langScoreMap = calculateLanguageScores(projectScores.map(({ project }) => project));
     const topLangScores = getTopLanguages(langScoreMap, 3);
     
     const topLangWeight = topLangScores.reduce((sum, l) => sum + l.weight, 0);
@@ -185,7 +188,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
       topics: bestProject.topics || [],
       url: bestProject.web_url
     } : {
-      name: "No Public Repos",
+      name: `No active repos in ${STORY_YEAR}`,
       description: "Start coding to write history.",
       stars: 0,
       language: "N/A",
@@ -219,7 +222,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     return {
       username: user.username,
       avatarUrl: user.avatar_url,
-      year: 2025,
+      year: STORY_YEAR,
       totalCommits,
       longestStreak: maxStreak,
       busiestDay,

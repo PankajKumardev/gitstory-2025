@@ -1,3 +1,4 @@
+import { STORY_YEAR, START_DATE, END_DATE, START_TIME, END_TIME, isInStoryYear } from "../lib/storyYear";
 import { GitStoryData, Language, Repository, ContributionBreakdown, CommunityStats } from "../types";
 import { MOCK_DATA } from "../constants";
 import { 
@@ -24,7 +25,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
     const query = `
         query($username: String!) {
             user(login: $username) {
-                contributionsCollection(from: "2025-01-01T00:00:00Z", to: "2025-12-31T23:59:59Z") {
+                contributionsCollection(from: "${START_TIME}", to: "${END_TIME}") {
                     contributionCalendar {
                         totalContributions
                         weeks {
@@ -81,7 +82,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
 
         return { 
             contributions,
-            total: { "2025": calendar.totalContributions },
+            total: { [STORY_YEAR]: calendar.totalContributions },
             prCount: collection.totalPullRequestContributions || 0,
             issueCount: collection.totalIssueContributions || 0,
             reviewCount: collection.totalPullRequestReviewContributions || 0
@@ -137,7 +138,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
 
     const contributionsPromise: Promise<ContribData> = token 
         ? fetchContributionsWithGraphQL(username, headers)
-        : fetch(`/api/github?url=${encodeURIComponent(`${CONTRIB_API}/${username}?y=2025`)}`).then(res => res.ok ? res.json() : { contributions: [], total: {} });
+        : fetch(`/api/github?url=${encodeURIComponent(`${CONTRIB_API}/${username}?y=${STORY_YEAR}`)}`).then(res => res.ok ? res.json() : { contributions: [], total: {} });
 
 
     const reposEndpoint = token
@@ -155,9 +156,10 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         fetch(reposEndpoint, { headers }),
         contributionsPromise,
         fetch(makeGitHubUrl(`/users/${username}/events?per_page=100`), { headers }),
-        fetch(makeGitHubUrl(`/search/issues?q=author:${username}+type:pr+created:2025-01-01..2025-12-31&per_page=1`), { headers }),
-        fetch(makeGitHubUrl(`/search/issues?q=author:${username}+type:issue+created:2025-01-01..2025-12-31&per_page=1`), { headers }),
-        fetch(makeGitHubUrl(`/search/issues?q=reviewed-by:${username}+-author:${username}+type:pr+created:2025-01-01..2025-12-31&per_page=1`), { headers })
+        fetch(makeGitHubUrl(`/search/issues?q=author:${username}+type:pr+created:${START_DATE}..${END_DATE}&per_page=1`), { headers }),
+        fetch(makeGitHubUrl(`/search/issues?q=author:${username}+type:issue+created:${START_DATE}..${END_DATE}&per_page=1`), { headers }),
+        // A review on a PR opened and last updated in the year must also be in the year.
+        fetch(makeGitHubUrl(`/search/issues?q=reviewed-by:${username}+-author:${username}+type:pr+created:${START_DATE}..${END_DATE}+updated:<=${END_DATE}&per_page=1`), { headers })
     ]);
 
     let repos: any[] = [];
@@ -167,7 +169,8 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         console.warn(`Failed to fetch repos: ${reposRes.status}`);
     }
 
-    const events = eventsRes.ok ? await eventsRes.json() : [];
+    const feed = eventsRes.ok ? await eventsRes.json() : [];
+    const events = Array.isArray(feed) ? feed.filter(e => isInStoryYear(e.created_at)) : [];
 
     let prCount = 0;
     if (prSearchRes.ok) {
@@ -181,10 +184,10 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         issueCount = issueData.total_count || 0;
     }
 
-    let reviewCount = 0;
-    if (reviewSearchRes.ok) {
-        const reviewData = await reviewSearchRes.json();
-        reviewCount = reviewData.total_count || 0;
+    // Signed-in users get the review contribution count by submission date.
+    let reviewCount = contribData.reviewCount ?? -1;
+    if (reviewCount < 0) {
+        reviewCount = reviewSearchRes.ok ? (await reviewSearchRes.json()).total_count || 0 : 0;
     }
 
     const velocityData: { date: string; commits: number }[] = [];
@@ -193,7 +196,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
     let maxStreak = 0;
     const weekdayStats = [0, 0, 0, 0, 0, 0, 0];
     
-    const yearData = contribData.contributions || [];
+    const yearData = (contribData.contributions || []).filter(day => isInStoryYear(day.date));
     yearData.sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
     for (const day of yearData) {
@@ -202,11 +205,11 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         
         const dateObj = new Date(day.date);
         velocityData.push({
-            date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+            date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
             commits: count
         });
 
-        if (count > 0) weekdayStats[dateObj.getDay()] += count;
+        if (count > 0) weekdayStats[dateObj.getUTCDay()] += count;
 
         if (count > 0) {
             currentStreak++;
@@ -234,8 +237,8 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
 
     const contributionBreakdown: ContributionBreakdown = {
         commits: totalCommits,
-        prs: prCount,
-        issues: issueCount,
+        prs: contribData.prCount != null && contribData.prCount >= 0 ? contribData.prCount : prCount,
+        issues: contribData.issueCount != null && contribData.issueCount >= 0 ? contribData.issueCount : issueCount,
         reviews: reviewCount,
     };
 
@@ -271,6 +274,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
     if (Array.isArray(repos)) {
         repos.forEach((repo: any) => {
           totalStars += repo.stargazers_count;
+          if (!isInStoryYear(repo.pushed_at)) return;
           const repoScore = calculateRepoScore(repo);
           repoScores.push({ repo, score: repoScore });
         });
@@ -282,16 +286,15 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
       r.repo.owner?.login?.toLowerCase() === username.toLowerCase()
     );
     
-    const year2025 = new Date('2025-01-01');
-    const repos2025 = ownedRepoScores.filter(r => 
-      new Date(r.repo.pushed_at) >= year2025 && !r.repo.archived && !r.repo.fork
+    const activeRepos = ownedRepoScores.filter(r =>
+      !r.repo.archived && !r.repo.fork
     );
     
-    repos2025.sort((a, b) => 
+    activeRepos.sort((a, b) =>
       (b.repo.stargazers_count || 0) - (a.repo.stargazers_count || 0)
     );
     
-    const candidateSource = repos2025.length > 0 ? repos2025 : ownedRepoScores.filter(r => !r.repo.archived);
+    const candidateSource = activeRepos.length > 0 ? activeRepos : ownedRepoScores.filter(r => !r.repo.archived);
     const topCandidates = candidateSource.slice(0, 5);
     
     const candidatesWithCommits: { repo: any; score: number; commitCount: number }[] = [];
@@ -300,7 +303,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
       try {
         const repoOwner = candidate.repo.owner?.login || username;
         const commitsRes = await fetch(
-          makeGitHubUrl(`/repos/${repoOwner}/${candidate.repo.name}/commits?author=${username}&since=2025-01-01T00:00:00Z&per_page=100`),
+          makeGitHubUrl(`/repos/${repoOwner}/${candidate.repo.name}/commits?author=${username}&since=${START_TIME}&until=${END_TIME}&per_page=100`),
           { headers }
         );
         
@@ -338,9 +341,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
       }
     }
 
-    const ownedRepos = repos.filter((r: any) => 
-      r.owner?.login?.toLowerCase() === username.toLowerCase()
-    );
+    const ownedRepos = ownedRepoScores.map(({ repo }) => repo);
     const langScoreMap = calculateLanguageScores(ownedRepos);
     const topLangScores = getTopLanguages(langScoreMap, 3);
     
@@ -376,7 +377,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
       topics: bestRepo.topics || [],
       url: bestRepo.html_url
     } : {
-      name: "No Public Repos",
+      name: `No active repos in ${STORY_YEAR}`,
       description: "Start coding to write history.",
       stars: 0,
       language: "N/A",
@@ -439,7 +440,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
     return {
       username: user.login,
       avatarUrl: user.avatar_url,
-      year: 2025,
+      year: STORY_YEAR,
       totalCommits,
       longestStreak: maxStreak,
       busiestDay,

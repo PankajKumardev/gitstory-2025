@@ -40,7 +40,7 @@ export const TopReposSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
             className={`text-3xl font-serif italic mb-2 ${isDark ? 'text-white' : 'text-black'}`} 
           />
           <TextReveal 
-            text="The repos that defined your 2025." 
+            text={`The repos that defined your ${data.year}.`}
             className={`text-sm font-sans ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}
             delay={0.3}
           />
