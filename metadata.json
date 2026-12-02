@@ -1,5 +1,5 @@
 {
   "name": "GitStory 2026",
-  "description": "A cinematic, Spotify Wrapped-style experience for GitHub users visualizing their coding year.",
+  "description": "Turn your 2026 GitHub or GitLab activity into a 13-slide story and save a film poster of your year in code.",
   "requestFramePermissions": []
 }

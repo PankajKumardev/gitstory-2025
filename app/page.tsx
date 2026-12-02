@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { useSession, signIn, signOut } from 'next-auth/react'
 import { fetchUserStory } from '@/services/githubService'
 import { fetchGitLabUserStory } from '@/services/gitlabService'
+import { MOCK_DATA } from '@/constants'
+import { STORY_YEAR } from '@/lib/storyYear'
 import { GitStoryData } from '@/types'
 import { StoryContainer } from '@/components/StoryContainer'
 import { Github, Play, Loader2, AlertCircle, Key, ChevronDown, ChevronUp, Lock, RefreshCw, CheckCircle2, XCircle, Sun, Moon, LogOut } from 'lucide-react'
@@ -161,10 +163,12 @@ export default function Home() {
   const isDark = theme === 'dark'
 
   return (
-    <div className={`min-h-[100dvh] flex flex-col items-center justify-center p-6 overflow-hidden relative transition-colors duration-300 ${isDark ? 'bg-black text-white' : 'bg-white text-black'}`}>
-      <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <main className="premiere">
+      <header className="premiere-header">
+        <span className="premiere-mark">GitStory</span>
+        <nav className="premiere-tools" aria-label="GitStory links and settings">
         <a
-          href="https://github.com/pankajkumardev/gitstory-2025"
+          aria-label="GitStory on GitHub" href="https://github.com/pankajkumardev/gitstory-2025"
           target="_blank"
           rel="noopener noreferrer"
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${isDark ? 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800' : 'bg-neutral-100 text-neutral-700 border-neutral-200 hover:bg-neutral-200'}`}
@@ -173,7 +177,7 @@ export default function Home() {
           <span>{starCount !== null ? starCount : '⭐'}</span>
         </a>
         <a
-          href="https://twitter.com/pankajkumar_dev"
+          aria-label="GitStory creator on X" href="https://twitter.com/pankajkumar_dev"
           target="_blank"
           rel="noopener noreferrer"
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border ${isDark ? 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:bg-neutral-800' : 'bg-neutral-100 text-neutral-700 border-neutral-200 hover:bg-neutral-200'}`}
@@ -187,22 +191,13 @@ export default function Home() {
         >
           {isDark ? <Sun size={14} /> : <Moon size={14} />}
         </button>
-      </div>
-
-      <div className={`absolute top-[-20%] left-[-20%] w-[500px] h-[500px] rounded-full blur-[120px] pointer-events-none ${isDark ? 'bg-hero-blue/20' : 'bg-hero-blue/10'}`} />
-      <div className={`absolute bottom-[-20%] right-[-20%] w-[500px] h-[500px] rounded-full blur-[120px] pointer-events-none ${isDark ? 'bg-hero-purple/20' : 'bg-hero-purple/10'}`} />
-
-      <motion.div 
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        className="w-full max-w-md z-10"
-      >
-        <div className="text-center mb-12">
-          <Github size={64} className="mx-auto mb-6" />
-          <h1 className="text-5xl md:text-7xl font-serif italic mb-2 tracking-tight">GitStory</h1>
-          <p className={`font-sans tracking-widest text-sm uppercase ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>Your 2026 Cinematic Wrapped</p>
-        </div>
+        </nav>
+      </header>
+      <div className="premiere-layout">
+        <section className="premiere-intro">
+          <p className="scene-label">{STORY_YEAR} edition</p>
+          <h1>Your year,<br/><em>in code.</em></h1>
+          <p className="premiere-description">Your projects, late nights and longest streak, cut into a short film starring you.</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="relative group">
@@ -213,17 +208,34 @@ export default function Home() {
                 setUsername(e.target.value)
                 if(error) setError(null)
               }}
-              placeholder="Enter GitHub Username"
+              aria-label={session?.provider === 'gitlab' ? "GitLab username" : "GitHub username"}
+              placeholder={session?.provider === 'gitlab' ? "Enter GitLab Username" : "Enter GitHub Username"}
               className={`w-full border rounded-xl px-6 py-4 text-xl font-mono text-center focus:outline-none focus:border-hero-blue focus:ring-1 focus:ring-hero-blue transition-all ${isDark ? 'bg-neutral-900/50 border-neutral-800 placeholder:text-neutral-600' : 'bg-neutral-100 border-neutral-200 placeholder:text-neutral-400'}`}
             />
           </div>
+
+          <button
+            type="submit"
+            disabled={isLoading || !username}
+            className={`w-full rounded-xl px-6 py-4 font-bold text-lg transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed group ${isDark ? 'bg-white text-black hover:bg-neutral-200' : 'bg-black text-white hover:bg-neutral-800'}`}
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="animate-spin" /> Generating...
+              </>
+            ) : (
+              <>
+                Play Story <Play size={20} className="fill-current group-hover:translate-x-1 transition-transform" />
+              </>
+            )}
+          </button>
 
           <div className="flex items-center justify-center gap-2">
             {session ? (
               <div className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm border ${isDark ? 'bg-neutral-900 border-neutral-700 text-neutral-300' : 'bg-neutral-100 border-neutral-200 text-neutral-700'}`}>
                 {session.user?.image && <img src={session.user.image} alt="" className="w-5 h-5 rounded-full" />}
                 <span className="font-mono">@{session.username || session.user?.name}</span>
-                <button onClick={() => signOut()} className={`ml-1 p-1 rounded transition-colors ${isDark ? 'hover:bg-neutral-700 text-neutral-400 hover:text-neutral-200' : 'hover:bg-neutral-200 text-neutral-500 hover:text-neutral-700'}`}><LogOut size={12} /></button>
+                <button type="button" aria-label="Sign out" onClick={() => signOut()} className={`ml-1 p-1 rounded transition-colors ${isDark ? 'hover:bg-neutral-700 text-neutral-400 hover:text-neutral-200' : 'hover:bg-neutral-200 text-neutral-500 hover:text-neutral-700'}`}><LogOut size={12} /></button>
               </div>
             ) : (
               <>
@@ -250,6 +262,7 @@ export default function Home() {
           <div>
             <button
               type="button"
+              aria-expanded={showTokenInput}
               onClick={() => setShowTokenInput(!showTokenInput)}
               className={`w-full flex items-center justify-center gap-2 text-xs font-mono py-2 transition-colors ${isDark ? 'text-neutral-500 hover:text-neutral-300' : 'text-neutral-400 hover:text-neutral-600'}`}
             >
@@ -269,6 +282,7 @@ export default function Home() {
                   <div className="pt-2 space-y-2">
                     <div className="relative">
                       <input
+                        aria-label="GitHub personal access token"
                         type="password"
                         value={token}
                         onChange={(e) => setToken(e.target.value)}
@@ -337,7 +351,7 @@ export default function Home() {
                     <div className="flex items-start gap-2 text-neutral-600 text-xs p-2">
                       <Lock size={12} className="shrink-0 mt-0.5" />
                       <p>
-                        Token stays in your browser. Enables: private repos, org repos, 5000 API calls/hr.{' '}
+                        Use a GitHub token to include private repositories and increase your request limit.{' '}
                         <a 
                           href="https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=GitStory%202026"
                           target="_blank" 
@@ -355,29 +369,13 @@ export default function Home() {
           </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isLoading || !username}
-            className={`w-full rounded-xl px-6 py-4 font-bold text-lg transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed group ${isDark ? 'bg-white text-black hover:bg-neutral-200' : 'bg-black text-white hover:bg-neutral-800'}`}
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="animate-spin" /> Generating...
-              </>
-            ) : (
-              <>
-                Play Story <Play size={20} className="fill-black group-hover:translate-x-1 transition-transform" />
-              </>
-            )}
-          </button>
-
           <AnimatePresence>
             {errorDetails && (
               <motion.div 
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className={`p-4 rounded-xl border ${
+                role="alert" className={`home-error p-4 rounded-xl border ${
                   error?.type === 'rate_limit' 
                     ? 'bg-orange-900/20 border-orange-800/50' 
                     : error?.type === 'not_found'
@@ -421,11 +419,13 @@ export default function Home() {
           </AnimatePresence>
         </form>
 
-        <div className="mt-12 text-center text-xs text-neutral-600 font-mono">
-          <p>CINEMATIC EXPERIENCE</p>
-          <p className="mt-2 opacity-50">Best on Mobile • Try 'demo'</p>
-        </div>
-      </motion.div>
-    </div>
+        </section>
+        <button type="button" className="premiere-sample" disabled={isLoading}
+          aria-label="Watch a sample story" onClick={() => { setStoryData(MOCK_DATA); setShowStory(true); }}>
+          <span className="sample-image"><img src="/film-negative.webp" alt="" /><span className="sample-year">{STORY_YEAR}<em>.</em></span></span>
+          <span className="sample-caption"><span>Watch a sample story</span><Play size={17} fill="currentColor" /></span>
+        </button>
+      </div>
+    </main>
   )
 }

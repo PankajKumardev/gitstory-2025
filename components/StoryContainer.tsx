@@ -1,11 +1,12 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { GitStoryData, SlideType } from '../types';
 import { SLIDE_DURATION_MS } from '../constants';
 import { TitleSlide } from './slides/TitleSlide';
 import { VelocitySlide } from './slides/VelocitySlide';
+import { PeakMonthSlide, PeakDaySlide } from './slides/Highlights';
 import { GridSlide } from './slides/GridSlide';
 import { CompositionSlide } from './slides/CompositionSlide';
 import { RoutineSlide } from './slides/RoutineSlide';
@@ -15,8 +16,14 @@ import { LanguagesSlide } from './slides/LanguagesSlide';
 import { TopReposSlide } from './slides/TopReposSlide';
 import { RepoSlide } from './slides/RepoSlide';
 import { PosterSlide } from './slides/PosterSlide';
-import { X, Sun, Moon, Play, Pause, Share2 } from 'lucide-react';
+import { X, Sun, Moon, Play, Pause } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+
+const chapterNames = [
+  'Opening titles', 'Your rhythm', 'Contribution grid', 'Busiest month', 'Biggest day',
+  'How you built it', 'Busiest weekday', 'The Zone', 'The impact', 'Languages',
+  'Top projects', 'Featured project', 'Your poster',
+];
 
 interface StoryContainerProps {
   data: GitStoryData;
@@ -28,56 +35,73 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   const isDark = theme === 'dark';
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const totalSlides = 11;
-  const progressIntervalRef = useRef<number | null>(null);
-  const [progress, setProgress] = useState(0);
-  
+  const [isHolding, setIsHolding] = useState(false);
+  const totalSlides = SlideType.POSTER + 1;
+  const activeFill = useRef<HTMLSpanElement>(null);
+  const clock = useRef<Animation | null>(null);
+  const [hidden, setHidden] = useState(() => document.hidden);
+  const [inspecting, setInspecting] = useState(false);
+  const [focusedDetail, setFocusedDetail] = useState(false);
+  const stopped = isPaused || isHolding || hidden || inspecting || focusedDetail;
+
+  useLayoutEffect(() => {
+    setInspecting(false);
+    setFocusedDetail(false);
+  }, [currentSlide]);
   const isLastSlide = currentSlide === SlideType.POSTER;
 
   const handleNext = useCallback(() => {
-    if (currentSlide < totalSlides - 1) {
-      setCurrentSlide(prev => prev + 1);
-      setProgress(0);
-    } else {
-      onComplete();
-    }
-  }, [currentSlide, onComplete]);
+    if (isLastSlide) onComplete();
+    else setCurrentSlide(index => index === currentSlide ? index + 1 : index);
+  }, [currentSlide, isLastSlide, onComplete]);
 
   const handlePrev = useCallback(() => {
-    if (currentSlide > 0) {
-      setCurrentSlide(prev => prev - 1);
-      setProgress(0);
-    }
-  }, [currentSlide]);
+    setCurrentSlide(index => Math.max(0, index - 1));
+  }, []);
+
+  // The visible segment is the clock. Its finish event advances exactly this slide.
+  useLayoutEffect(() => {
+    if (isLastSlide || !activeFill.current) return;
+    const animation = activeFill.current.animate(
+      [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+      { duration: SLIDE_DURATION_MS, easing: 'linear', fill: 'both' }
+    );
+    clock.current = animation;
+    animation.onfinish = () => {
+      setCurrentSlide(index => index === currentSlide ? index + 1 : index);
+    };
+    return () => {
+      animation.onfinish = null;
+      animation.cancel();
+      clock.current = null;
+    };
+  }, [currentSlide, isLastSlide]);
+
+  useLayoutEffect(() => {
+    if (stopped) clock.current?.pause();
+    else clock.current?.play();
+  }, [stopped, currentSlide]);
 
   useEffect(() => {
-    if (isPaused || isLastSlide) return;
-
-    const startTime = Date.now();
-    const startProgress = progress;
-
-    const animateProgress = () => {
-      const elapsed = Date.now() - startTime;
-      const newProgress = Math.min(100, startProgress + (elapsed / SLIDE_DURATION_MS) * 100);
-      
-      setProgress(newProgress);
-
-      if (newProgress < 100) {
-        progressIntervalRef.current = requestAnimationFrame(animateProgress);
-      } else {
-        handleNext();
+    const visibilityChanged = () => {
+      setHidden(document.hidden);
+      if (document.hidden) {
+        clock.current?.pause();
+        press.current = null;
+        setIsHolding(false);
       }
     };
-
-    progressIntervalRef.current = requestAnimationFrame(animateProgress);
-
-    return () => {
-      if (progressIntervalRef.current) cancelAnimationFrame(progressIntervalRef.current);
-    };
-  }, [currentSlide, isPaused, handleNext, isLastSlide]);
+    document.addEventListener('visibilitychange', visibilityChanged);
+    return () => document.removeEventListener('visibilitychange', visibilityChanged);
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' && (e.target as HTMLElement).closest('input, select, textarea')) {
+        if ((e.target as HTMLElement).closest('[data-story-inspect]')) setFocusedDetail(true);
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).closest('button, a')) return;
       switch (e.key) {
         case 'ArrowRight':
         case 'd':
@@ -106,41 +130,31 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleNext, handlePrev, onComplete, isLastSlide]);
 
-  const touchStartX = useRef(0);
-  const longPressTimer = useRef<number | null>(null);
+  const press = useRef<{ x: number; time: number } | null>(null);
+
+  const cancelPress = () => {
+    press.current = null;
+    setIsHolding(false);
+  };
 
   const handlePointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('button, a, input')) return;
-
-    touchStartX.current = e.clientX;
-    
-    if (!isLastSlide) {
-      setIsPaused(true);
+    if (e.button !== 0) return;
+    const target = e.target as Element;
+    if (target.closest('[data-story-inspect]')) {
+      setIsHolding(true);
+      return;
     }
-    
-    longPressTimer.current = window.setTimeout(() => {
-    }, 200);
+    if (target.closest('button, a, input')) return;
+    press.current = { x: e.clientX, time: performance.now() };
+    setIsHolding(true);
   };
 
   const handlePointerUp = (e: React.PointerEvent) => {
-    if (longPressTimer.current) clearTimeout(longPressTimer.current);
-    
-    if (!isLastSlide) {
-      setIsPaused(false);
-    }
-
-    if ((e.target as HTMLElement).closest('button, a, input')) return;
-
-    const diff = e.clientX - touchStartX.current;
-    
-    if (Math.abs(diff) < 10) {
-      const screenWidth = window.innerWidth;
-      if (e.clientX < screenWidth / 3) {
-        handlePrev();
-      } else {
-        handleNext();
-      }
-    }
+    const start = press.current;
+    cancelPress();
+    if (!start || performance.now() - start.time >= 250 || Math.abs(e.clientX - start.x) >= 10) return;
+    if (e.clientX < window.innerWidth / 3) handlePrev();
+    else handleNext();
   };
 
   const renderSlide = () => {
@@ -148,6 +162,8 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
       case SlideType.TITLE: return <TitleSlide data={data} />;
       case SlideType.VELOCITY: return <VelocitySlide data={data} />;
       case SlideType.GRID: return <GridSlide data={data} />;
+      case SlideType.PEAK_MONTH: return <PeakMonthSlide data={data} />;
+      case SlideType.PEAK_DAY: return <PeakDaySlide data={data} />;
       case SlideType.COMPOSITION: return <CompositionSlide data={data} />;
       case SlideType.ROUTINE: return <RoutineSlide data={data} />;
       case SlideType.PRODUCTIVITY: return <ProductivitySlide data={data} />;
@@ -163,22 +179,27 @@ export const StoryContainer: React.FC<StoryContainerProps> = ({ data, onComplete
   return (
     <div 
       className={`fixed inset-0 w-full h-[100dvh] select-none cursor-pointer transition-colors ${isDark ? 'bg-black' : 'bg-white'}`}
+      data-playback={stopped ? 'paused' : 'playing'}
+      onPointerMove={e => {
+        if (e.pointerType === 'mouse') setInspecting(Boolean((e.target as Element).closest('[data-story-inspect]')));
+      }}
+      onFocusCapture={e => setFocusedDetail(Boolean(e.target.closest('[data-story-inspect]') && e.target.matches(':focus-visible')))}
+      onBlurCapture={() => setFocusedDetail(false)}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      onPointerLeave={() => !isLastSlide && setIsPaused(false)}
+      onPointerLeave={() => { cancelPress(); setInspecting(false); }}
+      onPointerCancel={cancelPress}
     >
-      <div className="absolute top-4 left-2 right-2 flex gap-1 z-50">
-        {Array.from({ length: totalSlides }).map((_, idx) => (
-          <div key={idx} className={`h-1 flex-1 rounded-full overflow-hidden ${isDark ? 'bg-neutral-800' : 'bg-neutral-300'}`}>
-            <div 
-              className={`h-full transition-all duration-100 ease-linear ${isDark ? 'bg-white' : 'bg-neutral-800'}`}
-              style={{ 
-                width: idx < currentSlide ? '100%' : idx === currentSlide ? (isLastSlide ? '100%' : `${progress}%`) : '0%' 
-              }}
-            />
-          </div>
+      <nav className="chapter-nav" aria-label="Story chapters">
+        {chapterNames.map((title, idx) => (
+          <button key={title} type="button" className="chapter-jump" aria-current={idx === currentSlide ? 'step' : undefined}
+            aria-label={`Slide ${idx + 1} of ${totalSlides}: ${title}`} onClick={() => setCurrentSlide(idx)}>
+            <span className="chapter-track"><span ref={idx === currentSlide ? activeFill : undefined}
+              className="chapter-fill" style={{ transform: idx < currentSlide || (idx === currentSlide && isLastSlide) ? 'scaleX(1)' : 'scaleX(0)' }} /></span>
+            <span className="chapter-tooltip" aria-hidden="true">{title}</span>
+          </button>
         ))}
-      </div>
+      </nav>
 
       <div className="absolute top-8 right-4 z-50 flex items-center gap-1">
         {!isLastSlide && (

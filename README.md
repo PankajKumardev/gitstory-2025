@@ -32,11 +32,11 @@
 
 | Feature | Description |
 |---------|-------------|
-| 🎥 **Cinematic Experience** | 11 beautifully animated slides with Instagram Stories-like navigation |
+| 🎥 **Cinematic Experience** | 13 beautifully animated slides with Instagram Stories-like navigation |
 | 📊 **Live GitHub & GitLab Data** | Real-time stats fetched from GitHub/GitLab API — commits, PRs, issues, reviews |
 | 🔐 **OAuth Authentication** | One-click login with GitHub or GitLab |
 | 🌓 **Dark/Light Theme** | Toggle between themes on main page and slides |
-| 🧬 **Smart Archetypes** | AI-determined coding personas: *Night Owl*, *Weekend Warrior*, *Grid Painter*, and more |
+| 🧬 **Smart Archetypes** | Activity-based screen credits including *The Script Doctor*, *The Night Operator*, and *The Series Regular* |
 | 📈 **Velocity Charts** | Animated contribution charts powered by Recharts |
 | 🗓️ **Contribution Grid** | Visual heatmap of your 2026 coding activity |
 | 🏆 **Top 5 Repositories** | Showcase your best projects with smart ranking |
@@ -59,7 +59,7 @@
 ### 🌓 Theme Toggle
 - **Dark/Light Mode** — Toggle on main page and within slide presentation
 - **Play/Pause Controls** — On-screen buttons during story playback
-- **Theme-aware slides** — All 11 slides adapt to your preferred theme
+- **Theme-aware slides** — All 13 slides adapt to your preferred theme
 
 ### 🔗 Social Sharing
 - **Share Button** — On the final poster slide
@@ -104,40 +104,44 @@ Projects are now ranked using **12 factors** instead of just stars:
 
 ## 🎬 Slides
 
-Experience your year through **11 cinematic slides**:
+Experience your year through **13 cinematic slides**:
 
 | # | Slide | What It Shows |
 |---|-------|---------------|
 | 1 | **Title** | Your username & avatar with dramatic reveal |
-| 2 | **Velocity** | Animated area chart of daily commits |
-| 3 | **Grid** | Full-year contribution heatmap |
-| 4 | **Composition** | Breakdown: Commits vs PRs vs Issues vs Reviews |
-| 5 | **Routine** | Your busiest day of the week |
-| 6 | **Productivity** | Peak coding hours & time-of-day persona |
-| 7 | **Community** | Followers, stars, and repo count |
-| 8 | **Languages** | Top 3 programming languages |
-| 9 | **Top 5 Repos** | Your best repositories ranked by score |
-| 10 | **Top Repo** | Spotlight on your #1 repository |
-| 11 | **Poster** | 🎬 Downloadable movie poster + Share buttons |
+| 2 | **Velocity** | Weekly contributions, active days, and longest streak |
+| 3 | **Grid** | Recent contribution heatmap |
+| 4 | **Busiest Month** | Monthly contributions and the peak month |
+| 5 | **Biggest Day** | The date with the most recorded contributions |
+| 6 | **Composition** | Breakdown: Commits vs PRs vs Issues vs Reviews |
+| 7 | **Routine** | Your busiest day of the week |
+| 8 | **Productivity** | Interactive 24-hour dial showing sampled events in local time and your developer archetype |
+| 9 | **Community** | Followers, stars, and repo count |
+| 10 | **Languages** | Top 3 programming languages |
+| 11 | **Top 5 Repos** | Your best repositories ranked by score |
+| 12 | **Top Repo** | Spotlight on your #1 repository |
+| 13 | **Poster** | Classic and 2026 Cut posters in light or dark. The 2026 Cut saves as a 1080 × 1350 PNG |
 
 ---
 
 ## 🧬 Archetypes
 
-Based on your **behavior patterns**, you'll be assigned one of these personas:
+The first matching credit wins. The Zone shows the activity behind your credit.
 
-| Archetype | Criteria |
-|-----------|----------|
-| 🔀 **The Pull Request Pro** | Opens many PRs (>20% of activity) |
-| 👀 **The Reviewer** | Frequent code reviewer (>10% of activity) |
-| 🌙 **The Night Owl** | Peak activity after 10 PM |
-| 🌅 **The Early Bird** | Peak activity before noon |
-| 🗓️ **The Weekend Warrior** | >35% commits on weekends |
-| 🎨 **The Grid Painter** | 1200+ commits (green squares everywhere!) |
-| ⚡ **The Consistent** | 400+ commits, steady contributor |
-| 📋 **The Planner** | High issue-to-commit ratio |
-| ⭐ **The Community Star** | 500+ followers or 1000+ total stars |
-| 🔧 **The Tinkerer** | Default — you're exploring! |
+| Credit | Activity |
+|--------|----------|
+| The Script Doctor | Reviews exceed 10% of tracked contributions |
+| The Bridge Builder | Pull requests exceed 20% |
+| The Scout | Issues exceed 15% |
+| The Series Regular | Contributions on at least 180 different dates |
+| The Weekend Auteur | Over 35% of dated contributions fall on the weekend |
+| The Polyglot | Three languages each account for at least 20% of the top language mix |
+| The Night Operator | Peak sampled hour from 10 PM to before 5 AM |
+| The Dawn Patrol | Peak sampled hour from 5 AM to before noon |
+| The One-Person Studio | At least 1,200 contributions |
+| The Returning Lead | At least 400 contributions |
+| The Headliner | At least 500 current followers or 1,000 stars |
+| The Indie Maker | Default credit |
 
 ---
 
@@ -267,7 +271,7 @@ gitstory-2025/
 │   │   └── SessionProvider.tsx  # NextAuth session wrapper
 │   ├── StoryContainer.tsx       # Slide navigation & controls
 │   ├── SlideLayout.tsx          # Theme-aware slide wrapper
-│   └── slides/                  # 11 slide components
+│   └── slides/                  # Story slide components
 ├── context/
 │   └── ThemeContext.tsx         # Dark/light theme context
 ├── lib/

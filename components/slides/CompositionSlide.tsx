@@ -1,85 +1,41 @@
 'use client'
 
-import React from 'react';
-import { SlideLayout } from '../SlideLayout';
-import { GitStoryData } from '../../types';
-import { TextReveal } from '../TextReveal';
+import { memo } from 'react';
 import { motion } from 'framer-motion';
-import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
-import { useTheme } from '@/context/ThemeContext';
+import { GitStoryData } from '../../types';
+import { SlideLayout } from '../SlideLayout';
 
-export const CompositionSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
-  const { theme } = useTheme();
-  const isDark = theme === 'dark';
-  const { contributionBreakdown } = data;
-  
-  const chartData = [
-    { name: 'Commits', value: contributionBreakdown.commits, color: '#3B82F6' },
-    { name: 'PRs', value: contributionBreakdown.prs, color: '#8B5CF6' },
-    { name: 'Issues', value: contributionBreakdown.issues, color: '#EAB308' },
-    { name: 'Reviews', value: contributionBreakdown.reviews, color: '#EC4899' },
-  ].filter(d => d.value > 0);
-
-  return (
-    <SlideLayout gradientStart="#1e1b4b" gradientEnd="#312e81">
-      <div className="flex-1 flex flex-col items-center justify-center">
-        
-        <div className="mb-8 text-center">
-            <TextReveal 
-                text="The DNA." 
-                className={`text-xl font-mono mb-2 uppercase tracking-widest justify-center ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`} 
-            />
-            <TextReveal 
-                text="How you built it." 
-                className={`text-4xl font-serif justify-center ${isDark ? 'text-white' : 'text-black'}`} 
-            />
-        </div>
-
-        <div className="w-full max-w-sm h-64 relative mb-8">
-             <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={chartData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
-                    paddingAngle={5}
-                    dataKey="value"
-                    stroke="none"
-                    isAnimationActive={false}
-                  >
-                    {chartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                </PieChart>
-             </ResponsiveContainer>
-             
-             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <span className={`text-2xl font-bold font-mono ${isDark ? 'text-white' : 'text-black'}`}>100%</span>
-             </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
-            {chartData.map((item, index) => (
-                <motion.div 
-                    key={item.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 1 + (index * 0.2) }}
-                    className={`flex items-center gap-3 rounded-lg p-3 backdrop-blur-sm border ${isDark ? 'bg-white/5 border-white/10' : 'bg-black/5 border-black/10'}`}
-                >
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                    <div className="flex flex-col">
-                        <span className={`text-sm font-mono uppercase ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>{item.name}</span>
-                        <span className={`text-lg font-bold ${isDark ? 'text-white' : 'text-black'}`}>{item.value.toLocaleString()}</span>
-                    </div>
-                </motion.div>
-            ))}
-        </div>
-
+export const CompositionSlide = memo(function CompositionSlide({ data }: { data: GitStoryData }) {
+  const b = data.contributionBreakdown;
+  const rows = [
+    ...(!b.usesCalendarTotal ? [{ label: 'Commits', value: b.commits, color: '#578ee5' }] : []),
+    { label: 'Pull requests', value: b.prs, color: '#ac90d2' },
+    { label: 'Issues', value: b.issues, color: '#d6ae62' },
+    { label: 'Reviews', value: b.reviews, color: '#cb859a' },
+  ];
+  const total = rows.reduce((sum,row) => sum + row.value, 0);
+  let offset = 0;
+  return <SlideLayout gradientStart="#1e1b4b" gradientEnd="#312e81">
+    <section className="story-scene mix-scene">
+      <h1 className="scene-heading text-center">How you built it.</h1>
+      <div className="mix-body">
+        <motion.div initial={{ opacity: 0, rotate: -12 }} animate={{ opacity: 1, rotate: 0 }} transition={{ duration: .85 }} className="mix-disc">
+          <svg className="ring-reveal" viewBox="0 0 240 240" aria-hidden="true">
+            <circle cx="120" cy="120" r="94" fill="none" stroke="var(--bg-tertiary)" strokeWidth="31" />
+            {rows.map(row => {
+              const start = offset;
+              const length = total ? row.value / total * 100 : 0;
+              offset += length;
+              return length > 0 && <circle key={row.label} cx="120" cy="120" r="94" pathLength="100" fill="none" stroke={row.color}
+                strokeWidth="31" strokeDasharray={`${length} ${100-length}`} strokeDashoffset={-start} transform="rotate(-90 120 120)" />;
+            })}
+            {[82,86,90,94,98,102,106].map(r=><circle key={r} cx="120" cy="120" r={r} fill="none" stroke="var(--bg-primary)" strokeWidth=".8" opacity=".65" />)}
+          </svg>
+          <div className="disc-caption"><b>{total.toLocaleString()}</b><span>{b.usesCalendarTotal ? 'PRs, issues & reviews' : 'tracked actions'}</span></div>
+        </motion.div>
+        <dl className="mix-legend">{rows.map((row,i)=><div key={row.label} style={{animationDelay: `${500 + i * 160}ms`}}><dt><i style={{ background:row.color }} />{row.label}</dt><dd>{row.value.toLocaleString()}</dd></div>)}</dl>
       </div>
-    </SlideLayout>
-  );
-};
+      {b.usesCalendarTotal && <p className="theme-text-secondary text-sm text-center mt-3">{b.commits.toLocaleString()} calendar contributions overall</p>}
+    </section>
+  </SlideLayout>;
+});

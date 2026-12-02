@@ -5,7 +5,7 @@ import {
   calculateLanguageScores, 
   getTopLanguages, 
   calculateRepoScore, 
-  calculateArchetype,
+  castDeveloper,
   calculateProductivity 
 } from "./scoringAlgorithms";
 
@@ -18,6 +18,7 @@ const CONTRIB_API = "https://github-contributions-api.jogruber.de/v4";
 const fetchContributionsWithGraphQL = async (username: string, headers: HeadersInit): Promise<{
     contributions: { date: string; count: number }[];
     total: Record<string, number>;
+    commitCount?: number;
     prCount: number;
     issueCount: number;
     reviewCount: number;
@@ -35,6 +36,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
                             }
                         }
                     }
+                    totalCommitContributions
                     totalPullRequestContributions
                     totalIssueContributions
                     totalPullRequestReviewContributions
@@ -83,6 +85,7 @@ const fetchContributionsWithGraphQL = async (username: string, headers: HeadersI
         return { 
             contributions,
             total: { [STORY_YEAR]: calendar.totalContributions },
+            commitCount: collection.totalCommitContributions,
             prCount: collection.totalPullRequestContributions || 0,
             issueCount: collection.totalIssueContributions || 0,
             reviewCount: collection.totalPullRequestReviewContributions || 0
@@ -130,6 +133,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
     type ContribData = {
         contributions: { date: string; count: number }[];
         total: Record<string, number>;
+        commitCount?: number;
         prCount?: number;
         issueCount?: number;
         reviewCount?: number;
@@ -190,7 +194,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         reviewCount = reviewSearchRes.ok ? (await reviewSearchRes.json()).total_count || 0 : 0;
     }
 
-    const velocityData: { date: string; commits: number }[] = [];
+    const velocityData: GitStoryData["velocityData"] = [];
     let totalCommits = 0;
     let currentStreak = 0;
     let maxStreak = 0;
@@ -205,6 +209,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         
         const dateObj = new Date(day.date);
         velocityData.push({
+            isoDate: day.date,
             date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
             commits: count
         });
@@ -236,7 +241,8 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
 
 
     const contributionBreakdown: ContributionBreakdown = {
-        commits: totalCommits,
+        commits: contribData.commitCount ?? totalCommits,
+        usesCalendarTotal: contribData.commitCount == null,
         prs: contribData.prCount != null && contribData.prCount >= 0 ? contribData.prCount : prCount,
         issues: contribData.issueCount != null && contribData.issueCount >= 0 ? contribData.issueCount : issueCount,
         reviews: reviewCount,
@@ -365,10 +371,6 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         }
     }
 
-    if (topLanguages.length === 0) {
-        topLanguages.push({ name: "Polyglot", count: 1, percentage: 100, color: "#FFFFFF" });
-    }
-
     const topRepo: Repository = bestRepo ? {
       name: bestRepo.name,
       description: bestRepo.description || "No description provided.",
@@ -435,7 +437,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
         totalStars: totalStars
     };
 
-    const archetype = calculateArchetype(contributionBreakdown, communityStats, totalCommits, productivity, weekdayStats);
+    const role = castDeveloper({ contributionBreakdown, community: communityStats, totalCommits, productivity, weekdayStats, velocityData, topLanguages });
 
     return {
       username: user.login,
@@ -450,7 +452,7 @@ export const fetchUserStory = async (username: string, token?: string): Promise<
       velocityData,
       weekdayStats,
       productivity,
-      archetype,
+      ...role,
       contributionBreakdown,
       community: communityStats
     };

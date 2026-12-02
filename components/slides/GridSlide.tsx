@@ -10,21 +10,21 @@ import { useTheme } from '@/context/ThemeContext';
 export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
-  
+
   const displayData = data.velocityData.slice(-140);
-  
+
   return (
-    <SlideLayout gradientStart="#10b981" gradientEnd="#064e3b">
+    <SlideLayout gradientStart="#718bac" gradientEnd="#253349">
       <div className="flex-1 flex flex-col items-center justify-center">
-        
+
         <div className="mb-8 text-center">
-            <TextReveal 
-                text="Every commit counts." 
-                className={`text-4xl font-serif mb-2 ${isDark ? 'text-white' : 'text-black'}`} 
+            <TextReveal
+                text="Every commit counts."
+                className={`text-4xl font-serif mb-2 ${isDark ? 'text-white' : 'text-black'}`}
             />
-             <TextReveal 
-                text={`${data.totalCommits} contributions made.`} 
-                className="text-xl font-mono text-emerald-400" 
+             <TextReveal
+                text={`${data.totalCommits} contributions made.`}
+                className="text-xl font-mono grid-caption"
                 highlight={`${data.totalCommits}`}
                 delay={0.5}
             />
@@ -37,12 +37,12 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                         {Array.from({ length: 7 }).map((_, dayIndex) => {
                             const dataIndex = weekIndex * 7 + dayIndex;
                             const commitCount = displayData[dataIndex]?.commits || 0;
-                            
+
                             let bgClass = isDark ? "bg-neutral-800" : "bg-neutral-300";
                             let opacity = 0.3;
-                            
+
                             if (commitCount > 0) {
-                                bgClass = "bg-emerald-500";
+                                bgClass = "grid-active";
                                 opacity = Math.min(0.4 + (commitCount / 10), 1);
                             }
 
@@ -51,14 +51,14 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
                                     key={dayIndex}
                                     initial={{ scale: 0 }}
                                     animate={{ scale: 1 }}
-                                    transition={{ 
+                                    transition={{
                                         delay: 0.5 + (weekIndex * 0.05) + (dayIndex * 0.01),
                                         type: "spring",
                                         stiffness: 200,
                                         damping: 20
                                     }}
-                                    className={`w-3 h-3 md:w-4 md:h-4 rounded-sm ${bgClass}`}
-                                    style={{ opacity: commitCount > 0 ? opacity : 0.2, boxShadow: commitCount > 5 ? '0 0 8px #10b981' : 'none' }}
+                                    className={`grid-day rounded-sm ${bgClass}`}
+                                    style={{ opacity: commitCount > 0 ? opacity : 0.2, boxShadow: commitCount > 5 ? '0 0 8px var(--grid-glow)' : 'none' }}
                                 />
                             );
                         })}
@@ -68,7 +68,7 @@ export const GridSlide: React.FC<{ data: GitStoryData }> = ({ data }) => {
              <div className={`absolute inset-0 bg-gradient-to-t via-transparent to-transparent opacity-60 pointer-events-none ${isDark ? 'from-neutral-900' : 'from-neutral-100'}`}></div>
         </div>
 
-        <motion.p 
+        <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.5 }}

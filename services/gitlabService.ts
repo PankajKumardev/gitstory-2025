@@ -4,7 +4,7 @@ import {
   calculateLanguageScores, 
   getTopLanguages, 
   calculateRepoScore, 
-  calculateArchetype,
+  castDeveloper,
   calculateProductivity 
 } from "./scoringAlgorithms";
 
@@ -52,7 +52,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     // --- Process Data ---
 
     // A. Process events for contributions
-    const velocityData: { date: string; commits: number }[] = [];
+    const velocityData: GitStoryData["velocityData"] = [];
     let totalCommits = 0;
     const weekdayStats = [0, 0, 0, 0, 0, 0, 0];
     const hourCounts: Record<number, number> = {};
@@ -90,6 +90,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     Object.keys(dateCommits).sort().forEach(date => {
       const dateObj = new Date(date);
       velocityData.push({
+        isoDate: date,
         date: dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
         commits: dateCommits[date]
       });
@@ -176,10 +177,6 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
       }
     }
 
-    if (topLanguages.length === 0) {
-      topLanguages.push({ name: "Polyglot", count: 1, percentage: 100, color: "#FFFFFF" });
-    }
-
     const topRepo: Repository = bestProject ? {
       name: bestProject.name,
       description: bestProject.description || "No description provided.",
@@ -217,7 +214,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
     };
 
     // E. Archetype
-    const archetype = calculateArchetype(contributionBreakdown, communityStats, totalCommits, productivity, weekdayStats);
+    const role = castDeveloper({ contributionBreakdown, community: communityStats, totalCommits, productivity, weekdayStats, velocityData, topLanguages });
 
     return {
       username: user.username,
@@ -232,7 +229,7 @@ export const fetchGitLabUserStory = async (username: string, token: string): Pro
       velocityData,
       weekdayStats,
       productivity,
-      archetype,
+      ...role,
       contributionBreakdown,
       community: communityStats
     };
