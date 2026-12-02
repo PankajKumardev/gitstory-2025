@@ -36,7 +36,7 @@
 | 📊 **Live GitHub & GitLab Data** | Real-time stats fetched from GitHub/GitLab API — commits, PRs, issues, reviews |
 | 🔐 **OAuth Authentication** | One-click login with GitHub or GitLab |
 | 🌓 **Dark/Light Theme** | Toggle between themes on main page and slides |
-| 🧬 **Smart Archetypes** | Activity-based screen credits including *The Script Doctor*, *The Night Operator*, and *The Series Regular* |
+| 🧬 **Smart Archetypes** | Developer titles based on your activity, including *Code Review Champion*, *Late-Night Coder*, and *Consistency Champion* |
 | 📈 **Velocity Charts** | Animated contribution charts powered by Recharts |
 | 🗓️ **Contribution Grid** | Visual heatmap of your 2026 coding activity |
 | 🏆 **Top 5 Repositories** | Showcase your best projects with smart ranking |
@@ -115,7 +115,7 @@ Experience your year through **13 cinematic slides**:
 | 5 | **Biggest Day** | The date with the most recorded contributions |
 | 6 | **Composition** | Breakdown: Commits vs PRs vs Issues vs Reviews |
 | 7 | **Routine** | Your busiest day of the week |
-| 8 | **Productivity** | Interactive 24-hour dial showing sampled events in local time and your developer archetype |
+| 8 | **Productivity** | Interactive 24-hour dial showing sampled events in local time and your developer title |
 | 9 | **Community** | Followers, stars, and repo count |
 | 10 | **Languages** | Top 3 programming languages |
 | 11 | **Top 5 Repos** | Your best repositories ranked by score |
@@ -124,24 +124,24 @@ Experience your year through **13 cinematic slides**:
 
 ---
 
-## 🧬 Archetypes
+## 🧬 Developer titles
 
-The first matching credit wins. The Zone shows the activity behind your credit.
+The Zone gives you the first title you qualify for and explains which activity earned it.
 
-| Credit | Activity |
+| Title | Activity |
 |--------|----------|
-| The Script Doctor | Reviews exceed 10% of tracked contributions |
-| The Bridge Builder | Pull requests exceed 20% |
-| The Scout | Issues exceed 15% |
-| The Series Regular | Contributions on at least 180 different dates |
-| The Weekend Auteur | Over 35% of dated contributions fall on the weekend |
-| The Polyglot | Three languages each account for at least 20% of the top language mix |
-| The Night Operator | Peak sampled hour from 10 PM to before 5 AM |
-| The Dawn Patrol | Peak sampled hour from 5 AM to before noon |
-| The One-Person Studio | At least 1,200 contributions |
-| The Returning Lead | At least 400 contributions |
-| The Headliner | At least 500 current followers or 1,000 stars |
-| The Indie Maker | Default credit |
+| Code Review Champion | Reviews exceed 10% of tracked contributions |
+| Pull Request Pro | Pull requests exceed 20% |
+| Issue Detective | Issues exceed 15% |
+| Consistency Champion | Contributions on at least 180 different dates |
+| Weekend Builder | Over 35% of dated contributions fall on the weekend |
+| Multi-Language Coder | Three languages each account for at least 20% of the top language mix |
+| Late-Night Coder | Peak sampled hour from 10 PM to before 5 AM |
+| Early-Bird Coder | Peak sampled hour from 5 AM to before noon |
+| Contribution Powerhouse | At least 1,200 contributions |
+| Dedicated Contributor | At least 400 contributions |
+| Community Favorite | At least 500 current followers or 1,000 stars |
+| Builder | Default title |
 
 ---
 
